@@ -73,8 +73,9 @@ export function Numbers() {
   }, [])
 
   return (
-    <section ref={root} data-play="idle" className="numbers px-[clamp(16px,3vw,48px)] py-[100px]">
-      <div className="grid w-full gap-[30px] md:grid-cols-[1fr_minmax(462px,46%)] md:gap-y-[33px]">
+    <section ref={root} data-play="idle" className="numbers px-4 py-[100px] md:px-[clamp(16px,3vw,48px)]">
+      {/* contained like the sections around it (Maria, Dec 11: "it shouldn't be full width anymore") */}
+      <div className="mx-auto grid w-full max-w-[1200px] gap-[30px] md:grid-cols-[1fr_minmax(462px,46%)] md:gap-y-[33px]">
         <div className="flex flex-col gap-5 md:max-w-[526px]">
           <p className="eyebrow">{t('By the Numbers')}</p>
           <h2 className="h-section">

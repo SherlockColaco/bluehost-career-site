@@ -4,6 +4,7 @@ import canada from '../../assets/img/nav/countries/canada.jpg'
 import india from '../../assets/img/nav/countries/india.jpg'
 import italy from '../../assets/img/nav/countries/italy.jpg'
 import netherlands from '../../assets/img/nav/countries/netherlands.jpg'
+import philippines from '../../assets/img/nav/countries/philippines.jpg'
 import spain from '../../assets/img/nav/countries/spain.jpg'
 import unitedKingdom from '../../assets/img/nav/countries/united-kingdom.jpg'
 import unitedStates from '../../assets/img/nav/countries/united-states.jpg'
@@ -22,7 +23,7 @@ import lifePurpose from '../../assets/img/nav/life/purpose.jpg'
 import lifeBenefits from '../../assets/img/nav/life/benefits.jpg'
 import lifeAffinity from '../../assets/img/nav/life/affinity.jpg'
 import lifeAwards from '../../assets/img/nav/life/awards.jpg'
-import bluehostLogo from '../../assets/img/nav/life/bluehost-logo.svg'
+import lifePromise from '../../assets/img/nav/life/promise.jpg'
 
 export interface NavCard {
   label: string
@@ -57,16 +58,17 @@ export const countryNav: NavCard[] = [
   { label: 'India', to: '/locations/india', image: india },
   { label: 'Italy', to: '/locations/italy', image: italy },
   { label: 'Netherlands', to: '/locations/netherlands', image: netherlands },
+  { label: 'Philippines', to: '/locations/philippines', image: philippines },
   { label: 'Spain', to: '/locations/spain', image: spain },
   { label: 'United Kingdom', to: '/locations/united-kingdom', image: unitedKingdom },
   { label: 'United States', to: '/locations/united-states', image: unitedStates },
 ]
 
-/** "Life at Bluehost" mega-menu: photo cards that jump to sections of the page (order matches Figma). */
+/** "Life at Bluehost" mega-menu: photo cards that jump to sections of the page (order matches Figma; photos from Maria, Dec 15). */
 export const lifeNav: NavCard[] = [
   { label: 'Purpose, mission & values', to: '/life-at-bluehost#values', image: lifePurpose },
   { label: 'Benefits', to: '/life-at-bluehost#benefits', image: lifeBenefits },
   { label: 'Affinity Groups', to: '/life-at-bluehost#affinity-groups', image: lifeAffinity },
-  { label: 'Our promise to you', to: '/life-at-bluehost#growth', image: bluehostLogo, logo: true },
+  { label: 'Our promise to you', to: '/life-at-bluehost#growth', image: lifePromise },
   { label: 'Awards & recognition', to: '/life-at-bluehost#awards', image: lifeAwards },
 ]

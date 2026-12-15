@@ -4,11 +4,11 @@ import ringMid from '../../../assets/img/drives/ring-mid.svg'
 import ringInner from '../../../assets/img/drives/ring-inner.svg'
 import core from '../../../assets/img/drives/core.svg'
 import icon from '../../../assets/img/drives/icon.svg'
-// one person per photo (Maria, Dec 10), from the company event photos
-import personSpeaker from '../../../assets/img/drives/person-speaker.jpg'
-import personWceu from '../../../assets/img/drives/person-wceu.jpg'
-import personAtx from '../../../assets/img/drives/person-atx.jpg'
-import personWcus from '../../../assets/img/drives/person-wcus.jpg'
+// one person per photo; the four Maria chose (Dec 15, "Section_What-Drives-Us_1–4")
+import person1 from '../../../assets/img/drives/person-1.jpg'
+import person2 from '../../../assets/img/drives/person-2.jpg'
+import person3 from '../../../assets/img/drives/person-3.jpg'
+import person4 from '../../../assets/img/drives/person-4.jpg'
 
 /*
  * "What drives us" (Figma: "What drives us – OPT F (orbit around Bluehost)", Maria's Dec 2026 update).
@@ -17,11 +17,11 @@ import personWcus from '../../../assets/img/drives/person-wcus.jpg'
  * Reduced motion: the photos stay where the design puts them.
  */
 const mid = [
-  { src: personSpeaker, left: 9, top: 23.4 },
-  { src: personWceu, left: 24, top: 76 },
-  { src: personAtx, left: 63, top: 8.6 },
+  { src: person1, left: 9, top: 23.4 },
+  { src: person2, left: 24, top: 76 },
+  { src: person3, left: 63, top: 8.6 },
 ]
-const inner = [{ src: personWcus, left: 66, top: 53.8 }]
+const inner = [{ src: person4, left: 66, top: 53.8 }]
 
 function Photo({ src, left, top }: { src: string; left: number; top: number }) {
   return (

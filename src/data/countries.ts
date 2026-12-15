@@ -25,6 +25,7 @@ import catania from '../assets/img/offices/catania.jpg'
 import cebu from '../assets/img/offices/cebu.jpg'
 import florianopolis from '../assets/img/offices/florianopolis.jpg'
 import hyderabad from '../assets/img/offices/hyderabad.jpg'
+import indiaRemote from '../assets/img/offices/india-remote.jpg'
 import italyRemote from '../assets/img/offices/italy-remote.jpg'
 import jacksonville from '../assets/img/offices/jacksonville.jpg'
 import mangalore from '../assets/img/offices/mangalore.jpg'
@@ -39,8 +40,14 @@ import douglasReis from '../assets/img/people/douglas-reis.jpg'
 import judith from '../assets/img/people/judith-terbeek-arts.jpg'
 import mariaMarcondes from '../assets/img/people/maria-marcondes.jpg'
 import nikhilSharma from '../assets/img/people/nikhil-sharma.jpg'
-import saraKlosterman from '../assets/img/people/sara-klosterman.png'
+import saraKlosterman from '../assets/img/people/sara-klosterman.jpg'
 import ulises from '../assets/img/people/ulises-di-toro.jpg'
+import jorgeTristan from '../assets/img/people/jorge-tristan.png'
+import maazMansoor from '../assets/img/people/maaz-mansoor.png'
+import rakshithaRai from '../assets/img/people/rakshitha-rai.png'
+import raymondVanBergen from '../assets/img/people/raymond-van-bergen.jpg'
+import joseCastellano from '../assets/img/people/jose-castellano.jpg'
+import rianneCollantes from '../assets/img/people/rianne-collantes.jpg'
 
 export interface Office {
   /** Card eyebrow, e.g. "office 1" or "remote". */
@@ -127,6 +134,12 @@ const countryList: Country[] = [
         role: 'Director, Software Engineering | Argentina',
         photo: ulises,
       },
+      {
+        text: 'My journey here started 14 years ago. What I love most is how the company has evolved so many times. It feels like starting a new job every few years, but with the same great people by your side. Roles may change, but the sense of community stays the same.',
+        name: 'Jorge Tristan',
+        role: 'System Administrator | Argentina',
+        photo: jorgeTristan,
+      },
     ],
     employees: 12,
     center: [-34.6, -58.38],
@@ -179,6 +192,12 @@ const countryList: Country[] = [
         role: 'Sales Manager | Canada',
         photo: blairPenney,
       },
+      {
+        text: "I joined as a Sales Agent, and less than a year later I was part of the Bluehost marketing team. Growth here isn't just possible, it's encouraged. This is a place where your ambition is matched by opportunity.",
+        name: 'Maaz Mansoor',
+        role: 'Product Marketing Specialist | Canada',
+        photo: maazMansoor,
+      },
     ],
     center: [56, -100],
   },
@@ -196,6 +215,8 @@ const countryList: Country[] = [
       { label: 'office 1', city: 'Mumbai', image: mumbai, coords: [19.07, 72.87] },
       { label: 'office 2', city: 'Mangalore', image: mangalore, coords: [12.91, 74.86] },
       { label: 'office 3', city: 'Hyderabad', image: hyderabad, coords: [17.39, 78.49] },
+      // remote roles card (Maryna, Dec 14)
+      { label: 'remote', city: 'Remote across the country', image: indiaRemote, remote: true },
     ],
     quotes: [
       {
@@ -203,6 +224,12 @@ const countryList: Country[] = [
         name: 'Nikhil Sharma',
         role: 'Associate Manager, Sales | India',
         photo: nikhilSharma,
+      },
+      {
+        text: "Favorite part of my job? Hands down, it's the people. I get to work with teams not just in India but across the globe. People from different cultural backgrounds bring fresh perspectives and little learning moments every day.",
+        name: 'Rakshitha Rai',
+        role: 'Content Marketing | India',
+        photo: rakshithaRai,
       },
     ],
     center: [20, 78],
@@ -225,6 +252,12 @@ const countryList: Country[] = [
         role: 'Management Assistant | Netherlands',
         photo: judith,
       },
+      {
+        text: 'I feel lucky to work with such a motivated and talented team. Every day brings new challenges, but also a lot of fun. Collaboration is at the heart of our success, and this teamwork makes Yoast a great place to grow and make a difference.',
+        name: 'Raymond van Bergen',
+        role: 'Customer Support Manager | Netherlands',
+        photo: raymondVanBergen,
+      },
     ],
     center: [52, 5.5],
   },
@@ -239,8 +272,20 @@ const countryList: Country[] = [
     teams: ['customer-service', 'fulfillment', 'sales', 'human-resources', 'marketing'],
     values: ['care', 'Dedication', 'Community'],
     offices: [{ label: 'office', city: 'Cebu', image: cebu, coords: [10.32, 123.89] }],
-    // Mikielhyn Geniston's quote removed (no longer with the company) — add another Philippines colleague's quote.
-    quotes: [],
+    quotes: [
+      {
+        text: 'Working here for the past 4 years has been a journey of growth, resilience, and purpose. Every customer we help and every solution we find contributes to something bigger than ourselves. We are here to grow, support each other, and make a difference.',
+        name: 'Jose Castellano',
+        role: 'Product Support Specialist | Philippines',
+        photo: joseCastellano,
+      },
+      {
+        text: 'Persevere and show up every day, regardless of the challenges you face. Your commitment to yourself is the greatest strength you have. Trust in your journey and keep moving forward with resilience and confidence.',
+        name: 'Rianne Collantes',
+        role: 'Support Engineer | Philippines',
+        photo: rianneCollantes,
+      },
+    ],
     employees: 308,
     center: [12, 122],
   },
