@@ -69,7 +69,7 @@ const StoryCard = memo(function StoryCard({ t, index, shown }: { t: Testimonial;
       tabIndex={0}
       onPointerMove={tilt}
       onPointerLeave={untilt}
-      className="group relative flex min-h-[460px] w-[min(85vw,300px)] shrink-0 flex-col overflow-hidden rounded-[14px] border border-bh-light-200 bg-white p-6 outline-none [transition:translate_900ms_cubic-bezier(0.22,1,0.36,1),rotate_900ms_cubic-bezier(0.22,1,0.36,1),opacity_600ms_ease,transform_300ms_ease-out,box-shadow_300ms_ease-out] hover:shadow-[0_24px_48px_rgba(0,42,102,0.22)] focus-visible:ring-2 focus-visible:ring-bh-blue motion-reduce:!translate-none motion-reduce:!rotate-none motion-reduce:!opacity-100 md:w-[300px]"
+      className="group relative flex min-h-[500px] w-[min(85vw,300px)] shrink-0 flex-col overflow-hidden rounded-[14px] border border-bh-light-200 bg-white p-6 outline-none [transition:translate_900ms_cubic-bezier(0.22,1,0.36,1),rotate_900ms_cubic-bezier(0.22,1,0.36,1),opacity_600ms_ease,transform_300ms_ease-out,box-shadow_300ms_ease-out] hover:shadow-[0_24px_48px_rgba(0,42,102,0.22)] focus-visible:ring-2 focus-visible:ring-bh-blue motion-reduce:!translate-none motion-reduce:!rotate-none motion-reduce:!opacity-100 md:w-[300px]"
       style={{
         // entrance: cards rise in one after another as the section scrolls into view
         translate: shown ? '0 0' : '0 90px',
@@ -81,15 +81,15 @@ const StoryCard = memo(function StoryCard({ t, index, shown }: { t: Testimonial;
       {/* navy card with the photo band at the top: always on photo cards, on hover on gradient cards */}
       <div className={`absolute inset-0 bg-[#011838] transition-opacity duration-[400ms] ease-out ${reveal}`}>
         {t.photo && (
-          <div className="absolute inset-x-0 top-0 h-[206px] overflow-hidden">
+          <div className="absolute inset-x-0 top-0 h-[240px] overflow-hidden">
             <img
               src={t.photo}
               alt=""
               draggable={false}
-              className={`size-full object-cover transition-[scale] duration-[400ms] ease-out ${photoCard ? 'group-hover:scale-[1.04]' : ''}`}
-              style={{ objectPosition: t.focus ?? '50% 30%' }}
+              className={`size-full origin-top object-cover transition-[scale] duration-[400ms] ease-out ${photoCard ? 'group-hover:scale-[1.04]' : ''}`}
+              style={{ objectPosition: t.focus ?? '50% 0%' }}
             />
-            <span className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-b from-transparent to-[#011838]" />
+            <span className="absolute inset-x-0 bottom-0 h-8 bg-gradient-to-b from-transparent to-[#011838]" />
           </div>
         )}
       </div>
@@ -100,7 +100,7 @@ const StoryCard = memo(function StoryCard({ t, index, shown }: { t: Testimonial;
         </div>
       )}
       {/* keeps the text below the photo band */}
-      <span aria-hidden className="h-[190px] shrink-0" />
+      <span aria-hidden className="h-[224px] shrink-0" />
       <div className="relative mt-auto flex flex-col gap-3">
         <figcaption className={`flex flex-col gap-1 transition-colors duration-[400ms] ${photoCard ? 'text-white' : 'text-bh-blue-1100 group-hover:text-white group-focus-visible:text-white'}`}>
           <span className="text-[15px] font-semibold leading-[1.3]">{t.name}</span>
