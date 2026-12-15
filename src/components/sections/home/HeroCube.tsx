@@ -36,7 +36,8 @@ import mosaicHdWebm from '../../../assets/video/cube/mosaic-hd.webm'
 
 /*
  * Every tile plays video. Playing 54 <video> elements at once would choke phones, so the 27 clips
- * (a 6 s seamless loop cut from each video, title cards and subtitles left out) are packed into
+ * (a 6 s seamless loop cut from each video at its real speed, each with its own loop point so the
+ * tiles never all jump back at once; title cards and subtitles left out) are packed into
  * one 9×3 mosaic video: row = side, column = the video's number. One video decodes; every tile is
  * a small canvas that copies its own cell on each new frame. MOSAIC: rebuild to change the clips.
  */
