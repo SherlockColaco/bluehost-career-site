@@ -36,7 +36,7 @@ const featured: Testimonial[] = [
 const fromCountries: Testimonial[] = countries.flatMap(c => c.quotes.map(q => ({ quote: q.text, name: q.name, role: q.role.replace(' | ', ' · '), photo: q.photo })))
 
 // where each face sits, for photos whose face is off the usual spot (see Testimonial.focus)
-const FOCUS: Record<string, string> = { 'Rianne Collantes': '50% 12%' }
+const FOCUS: Record<string, string> = { 'Rianne Collantes': '50% 0%' }
 
 const all = [...featured, ...fromCountries]
   .filter((t, i, list) => list.findIndex(x => x.name === t.name) === i)
