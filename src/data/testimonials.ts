@@ -42,10 +42,9 @@ const all = [...featured, ...fromCountries]
   .filter((t, i, list) => list.findIndex(x => x.name === t.name) === i)
   .map(t => (FOCUS[t.name] ? { ...t, focus: FOCUS[t.name] } : t))
 
-// Cards alternate gradient – photo, and gradient cards only show the photo on hover.
 // PRIMARY (feedback: "feature Douglas, Chelsea and Rianne as the primary testimonials that
-// represent us … diversity, and they have the sharpest images") open the row, all three on photo
-// cards. After them the people with new pictures take the photo slots so their pictures show.
+// represent us … diversity, and they have the sharpest images") open the row. After them, the
+// people with new pictures land on photo slots so their pictures are always visible.
 const PRIMARY = ['Douglas Reis', 'Chelsey Attia', 'Rianne Collantes']
 const NEW_PICTURES = ['Ulises di Toro', 'Maria Marcondes', 'Sara Klosterman']
 const byName = (names: string[]) => names.map(n => all.find(t => t.name === n)).filter((t): t is Testimonial => !!t?.photo)
@@ -53,8 +52,10 @@ const primary = byName(PRIMARY)
 const onPhoto = byName(NEW_PICTURES)
 const rest = all.filter(t => !primary.includes(t) && !onPhoto.includes(t))
 
-export const testimonials: Testimonial[] = primary.map(t => ({ ...t, photoCard: true }))
+const ordered: Testimonial[] = [...primary]
 for (let i = 0; onPhoto.length || rest.length; i++) {
-  const t = (i % 2 === 1 ? onPhoto.shift() : undefined) ?? rest.shift() ?? onPhoto.shift()!
-  testimonials.push({ ...t, photoCard: i % 2 === 1 && !!t.photo })
+  ordered.push((i % 2 === 1 ? onPhoto.shift() : undefined) ?? rest.shift() ?? onPhoto.shift()!)
 }
+// one rhythm along the whole row (feedback: "keep the same order but keep them alternate visible
+// by default"): photo card, gradient card (photo on hover), photo card, …
+export const testimonials: Testimonial[] = ordered.map((t, i) => ({ ...t, photoCard: i % 2 === 0 }))
