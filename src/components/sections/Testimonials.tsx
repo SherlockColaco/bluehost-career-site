@@ -60,7 +60,7 @@ const StoryCard = memo(function StoryCard({ t, index, shown }: { t: Testimonial;
   const untilt = (e: React.PointerEvent<HTMLElement>) => {
     e.currentTarget.style.transform = ''
   }
-  const photoCard = index % 2 === 1 && !!t.photo
+  const photoCard = (t.photoCard ?? index % 2 === 1) && !!t.photo
   const [c1, c2] = BLOBS[index % BLOBS.length]
   const reveal = photoCard ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100'
   return (

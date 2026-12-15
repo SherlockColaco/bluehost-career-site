@@ -18,6 +18,8 @@ export interface Testimonial {
   photo?: string
   /** where the face sits in the photo (CSS object-position), so the photo band frames it */
   focus?: string
+  /** shown as a photo card (photo always visible) instead of a gradient card */
+  photoCard?: boolean
 }
 
 const featured: Testimonial[] = [
@@ -40,15 +42,19 @@ const all = [...featured, ...fromCountries]
   .filter((t, i, list) => list.findIndex(x => x.name === t.name) === i)
   .map(t => (FOCUS[t.name] ? { ...t, focus: FOCUS[t.name] } : t))
 
-// Cards alternate gradient – photo, and gradient cards only show the photo on hover. The people
-// with new pictures (Maria, Dec 16: "the cards in the bottom of the pages") take the photo slots
-// so their pictures are always visible.
-const NEW_PICTURES = ['Ulises di Toro', 'Douglas Reis', 'Maria Marcondes', 'Sara Klosterman', 'Rianne Collantes']
-const onPhoto = NEW_PICTURES.map(n => all.find(t => t.name === n)).filter((t): t is Testimonial => !!t?.photo)
-const rest = all.filter(t => !onPhoto.includes(t))
+// Cards alternate gradient – photo, and gradient cards only show the photo on hover.
+// PRIMARY (feedback: "feature Douglas, Chelsea and Rianne as the primary testimonials that
+// represent us … diversity, and they have the sharpest images") open the row, all three on photo
+// cards. After them the people with new pictures take the photo slots so their pictures show.
+const PRIMARY = ['Douglas Reis', 'Chelsey Attia', 'Rianne Collantes']
+const NEW_PICTURES = ['Ulises di Toro', 'Maria Marcondes', 'Sara Klosterman']
+const byName = (names: string[]) => names.map(n => all.find(t => t.name === n)).filter((t): t is Testimonial => !!t?.photo)
+const primary = byName(PRIMARY)
+const onPhoto = byName(NEW_PICTURES)
+const rest = all.filter(t => !primary.includes(t) && !onPhoto.includes(t))
 
-export const testimonials: Testimonial[] = []
-while (onPhoto.length || rest.length) {
-  const photoSlot = testimonials.length % 2 === 1
-  testimonials.push((photoSlot ? onPhoto.shift() : undefined) ?? rest.shift() ?? onPhoto.shift()!)
+export const testimonials: Testimonial[] = primary.map(t => ({ ...t, photoCard: true }))
+for (let i = 0; onPhoto.length || rest.length; i++) {
+  const t = (i % 2 === 1 ? onPhoto.shift() : undefined) ?? rest.shift() ?? onPhoto.shift()!
+  testimonials.push({ ...t, photoCard: i % 2 === 1 && !!t.photo })
 }
