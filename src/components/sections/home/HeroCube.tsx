@@ -30,7 +30,6 @@ import { useT } from '../../../i18n/I18n'
  */
 
 import mosaicVideo from '../../../assets/video/cube/mosaic.mp4'
-import mosaicPoster from '../../../assets/video/cube/mosaic.jpg'
 import mosaicWebm from '../../../assets/video/cube/mosaic.webm'
 
 /*
@@ -42,6 +41,10 @@ import mosaicWebm from '../../../assets/video/cube/mosaic.webm'
 const MOSAIC_COLS = 9
 const MOSAIC_CELL = 256
 const MOSAIC_CELLS = 27
+// A small still of the mosaic (public/, preloaded by index.html so it arrives with the page, not
+// after the scripts): every tile shows its cell of it from the first frame until the video plays.
+const POSTER = `${import.meta.env.BASE_URL}cube-poster.jpg`
+const posterAt = (n: number) => `${(n % MOSAIC_COLS) * (100 / (MOSAIC_COLS - 1))}% ${Math.floor(n / MOSAIC_COLS) * (100 / (MOSAIC_CELLS / MOSAIC_COLS - 1))}%`
 /** Which of the three sides (0–2) each face of the cube shows. */
 const FACE_SIDE: Record<string, number> = { '0,0,1': 0, '0,0,-1': 0, '1,0,0': 1, '-1,0,0': 1, '0,-1,0': 2, '0,1,0': 2 }
 const faceImages = import.meta.glob<string>('../../../assets/img/cube-faces/*.jpg', { eager: true, import: 'default' })
@@ -198,6 +201,7 @@ export function HeroCube() {
         face: new DOMMatrix(FACE_T[key] || 'none'),
         media: cubieEls.current[i]?.children[k]?.querySelector<HTMLElement>('[data-media]') ?? null,
         slice: cubieEls.current[i]?.children[k]?.querySelector<HTMLElement>('[data-slice]') ?? null,
+        canvas: cubieEls.current[i]?.children[k]?.querySelector<HTMLElement>('canvas') ?? null,
         cell: homeCells[i][k],
         side: FACE_SIDE[key],
         video: 0, // its mosaic cell: its side's video for the grid spot it fills
@@ -224,8 +228,9 @@ export function HeroCube() {
       t.slice.style.backgroundPosition = `${(sx + 1) * 50}% ${(sy + 1) * 50}%`
       // the clip follows the same spot, so an upright side plays videos 1–9 in reading order
       const video = t.side * 9 + (sy + 1) * 3 + (sx + 1)
-      if (video !== t.video) {
+      if (video !== t.video || !t.canvas?.style.backgroundPosition) {
         t.video = video
+        if (t.canvas) t.canvas.style.backgroundPosition = posterAt(video)
         lastVideoTime = -1 // redraw on the next frame
       }
     }
@@ -284,11 +289,6 @@ export function HeroCube() {
         c.ctx?.drawImage(src, (n % MOSAIC_COLS) * MOSAIC_CELL, Math.floor(n / MOSAIC_COLS) * MOSAIC_CELL, MOSAIC_CELL, MOSAIC_CELL, 0, 0, MOSAIC_CELL, MOSAIC_CELL)
       }
     }
-    const poster = new Image()
-    poster.onload = () => {
-      if (!mosaic || mosaic.readyState < 2) drawTiles(poster, true)
-    }
-    poster.src = mosaicPoster
     // phones refresh the tiles at most ~15 times a second (the clips stay smooth enough; the cube's
     // own motion keeps the full frame rate)
     const minGap = window.matchMedia('(pointer: coarse), (max-width: 767px)').matches ? 1000 / 15 : 0
@@ -563,7 +563,7 @@ export function HeroCube() {
                   <div className="size-full overflow-hidden bg-[#196cdf]">
                     <div data-media className="relative size-full transition-[rotate] duration-500 ease-out">
                       {/* this tile's clip: its cell of the mosaic video, copied in every frame */}
-                      <canvas data-tile width={MOSAIC_CELL} height={MOSAIC_CELL} className="block size-full" />
+                      <canvas data-tile width={MOSAIC_CELL} height={MOSAIC_CELL} className="block size-full bg-[length:900%_300%]" style={{ backgroundImage: `url(${POSTER})` }} />
                       {/* this tile's piece of its side's full picture (shown while assembled) */}
                       <div
                         data-slice
