@@ -123,7 +123,13 @@ export function Globe({ selected: controlled, onSelect, showDetails = true, hint
   useEffect(() => {
     let raf = 0
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    // no redraws while the globe is scrolled out of view (it was costing phones frames on the hero)
+    let onScreen = true
+    const io = new IntersectionObserver(([e]) => (onScreen = e.isIntersecting))
+    if (graticuleRef.current?.ownerSVGElement) io.observe(graticuleRef.current.ownerSVGElement)
     const tick = (now: number) => {
+      raf = requestAnimationFrame(tick)
+      if (!onScreen && !tween.current) return
       if (tween.current) {
         const { from, to, start } = tween.current
         const t = Math.min(1, (now - start) / 900)
@@ -135,10 +141,12 @@ export function Globe({ selected: controlled, onSelect, showDetails = true, hint
         rotation.current = [rotation.current[0] + 0.12, rotation.current[1]]
         drawRef.current()
       }
-      raf = requestAnimationFrame(tick)
     }
     raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
+    return () => {
+      cancelAnimationFrame(raf)
+      io.disconnect()
+    }
   }, [])
 
   // Rotate to the selected country.

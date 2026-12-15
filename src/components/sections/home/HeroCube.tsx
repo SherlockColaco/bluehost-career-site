@@ -232,14 +232,17 @@ export function HeroCube() {
       t.slice.style.backgroundPosition = `${(sx + 1) * 50}% ${(sy + 1) * 50}%`
     }
     tiles.forEach(setSlice)
+    const tileMatrix = (t: (typeof tiles)[number]) => {
+      let m = view
+      if (twistM && twistSet.has(t.i)) m = m.multiply(twistM)
+      const ha = layerAngle[cubies[t.i].pos[1]]
+      if (ha) m = m.multiply(new DOMMatrix().rotateAxisAngleSelf(0, 1, 0, ha))
+      return m.multiply(cubies[t.i].rot).multiply(t.face)
+    }
     const uprightAll = (strict = false) => {
       for (const t of tiles) {
         if (!t.media) continue
-        let m = view
-        if (twistM && twistSet.has(t.i)) m = m.multiply(twistM)
-        const ha = layerAngle[cubies[t.i].pos[1]]
-        if (ha) m = m.multiply(new DOMMatrix().rotateAxisAngleSelf(0, 1, 0, ha))
-        m = m.multiply(cubies[t.i].rot).multiply(t.face)
+        const m = tileMatrix(t)
         const u = m.transformPoint(up)
         const r = m.transformPoint(right)
         // how far a picture turned by q quarter turns points up the screen (higher is better)
@@ -263,23 +266,42 @@ export function HeroCube() {
     // tile copies its cell on each new frame (the poster until the video has data)
     const videos = [...el.querySelectorAll('video')]
     const mosaic = videos[0]
-    const canvases = [...el.querySelectorAll<HTMLCanvasElement>('canvas[data-cell]')].map(cv => {
+    const canvases = [...el.querySelectorAll<HTMLCanvasElement>('canvas[data-cell]')].map((cv, j) => {
       const n = Number(cv.dataset.cell)
-      return { ctx: cv.getContext('2d'), sx: (n % MOSAIC_COLS) * MOSAIC_CELL, sy: Math.floor(n / MOSAIC_COLS) * MOSAIC_CELL }
+      return { ctx: cv.getContext('2d'), sx: (n % MOSAIC_COLS) * MOSAIC_CELL, sy: Math.floor(n / MOSAIC_COLS) * MOSAIC_CELL, tile: tiles[j] }
     })
-    const drawTiles = (src: CanvasImageSource) => {
-      for (const c of canvases) c.ctx?.drawImage(src, c.sx, c.sy, MOSAIC_CELL, MOSAIC_CELL, 0, 0, MOSAIC_CELL, MOSAIC_CELL)
+    // The video frame is copied once into a staging canvas, and the tiles copy from that:
+    // reading a video frame is the slow part on phones (iOS above all), so it happens once,
+    // not once per tile. Tiles turned away from the viewer are skipped (they can't be seen).
+    const stage = document.createElement('canvas')
+    stage.width = MOSAIC_COLS * MOSAIC_CELL
+    stage.height = Math.ceil(MOSAIC_CELLS / MOSAIC_COLS) * MOSAIC_CELL
+    const stageCtx = stage.getContext('2d')
+    const normal = new DOMPoint(0, 0, 1, 0)
+    const drawTiles = (src: CanvasImageSource, all = false) => {
+      for (const c of canvases) {
+        if (!all && tileMatrix(c.tile).transformPoint(normal).z < -0.35) continue
+        c.ctx?.drawImage(src, c.sx, c.sy, MOSAIC_CELL, MOSAIC_CELL, 0, 0, MOSAIC_CELL, MOSAIC_CELL)
+      }
     }
     const poster = new Image()
     poster.onload = () => {
-      if (!mosaic || mosaic.readyState < 2) drawTiles(poster)
+      if (!mosaic || mosaic.readyState < 2) drawTiles(poster, true)
     }
     poster.src = mosaicPoster
+    // phones refresh the tiles at most ~15 times a second (the clips stay smooth enough; the cube's
+    // own motion keeps the full frame rate)
+    const minGap = window.matchMedia('(pointer: coarse), (max-width: 767px)').matches ? 1000 / 15 : 0
     let lastVideoTime = -1
-    const drawVideo = () => {
-      if (!mosaic || mosaic.readyState < 2 || mosaic.currentTime === lastVideoTime) return
+    let lastDraw = -Infinity
+    const drawVideo = (now: number) => {
+      if (!mosaic || mosaic.readyState < 2 || mosaic.currentTime === lastVideoTime || now - lastDraw < minGap) return
       lastVideoTime = mosaic.currentTime
-      drawTiles(mosaic)
+      lastDraw = now
+      if (stageCtx) {
+        stageCtx.drawImage(mosaic, 0, 0, stage.width, stage.height)
+        drawTiles(stage)
+      } else drawTiles(mosaic)
     }
     let onScreen = true
     const syncVideos = () => videos.forEach(v => (onScreen && !pausedRef.current && !reduce ? v.play().catch(() => {}) : v.pause()))
@@ -429,12 +451,18 @@ export function HeroCube() {
     let wasEngaged = false
     let zoom = 1
     let raf = 0
+    // small screens: the cube already spans most of the width, so it starts less magnified and
+    // swoops in less (huge 3D layers are also what makes phones drop frames)
+    const narrow = window.matchMedia('(max-width: 767px)').matches
+    const introFrom = narrow ? 2.6 : 5.2
+    const zoomAmp = narrow ? 0.45 : 1
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame)
-      const dt = Math.min(50, now - last)
+      // capped generously, so a slow phone still finishes the intro on time instead of in slow motion
+      const dt = Math.min(120, now - last)
       last = now
       if (pausedRef.current || !onScreen) return
-      drawVideo()
+      drawVideo(now)
       elapsed += dt
       const ie = easeOutSoft(clamp(elapsed / INTRO_MS))
       const active = engaged.current && ie >= 1
@@ -447,11 +475,13 @@ export function HeroCube() {
       }
       // assembled: stop drifting and lean gently towards the pointer; otherwise drift on
       if (!active) ry += (SPIN_DEG_PER_S * dt) / 1000
-      leanX += ((active ? -pointer.current.y * 22 : 0) - leanX) * 0.035
-      leanY += ((active ? pointer.current.x * 34 : 0) - leanY) * 0.035
+      const leanK = 1 - Math.pow(1 - 0.035, dt / 16.7) // same feel at any frame rate
+      leanX += ((active ? -pointer.current.y * 22 : 0) - leanX) * leanK
+      leanY += ((active ? pointer.current.x * 34 : 0) - leanY) * leanK
       // a slow pull-back from filling the screen, then the swoops in close (steady while assembled)
-      zoom += ((ie < 1 ? 1 : active ? 1 : zoomAt(elapsed - INTRO_MS)) - zoom) * (ie < 1 ? 1 : 0.03)
-      const scale = ie < 1 ? 5.2 - 4.2 * ie : zoom
+      const target = ie < 1 ? 1 : active ? 1 : 1 + (zoomAt(elapsed - INTRO_MS) - 1) * zoomAmp
+      zoom += (target - zoom) * (ie < 1 ? 1 : 1 - Math.pow(1 - 0.03, dt / 16.7))
+      const scale = ie < 1 ? introFrom - (introFrom - 1) * ie : zoom
       const rx = -24 + 34 * (1 - ie) + Math.sin(elapsed / 3400) * 6 + leanX
       const y = Math.sin(elapsed / 3000) * 8 // floating in space, gently
       const yaw = -150 * (1 - ie) - 35 + ry + leanY
