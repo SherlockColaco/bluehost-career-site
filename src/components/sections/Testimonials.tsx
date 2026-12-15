@@ -42,10 +42,10 @@ const BLOBS: [string, string][] = [
 
 /*
  * "For Dev Team – Testimonials": cards alternate gradient – photo – gradient – photo.
- * Gradient cards: the Bluehost gradient blob (blurred ellipses) behind dark text; on hover the
- * person's photo crossfades in (opacity 0 → 1, 400 ms ease-out) under the navy overlay, the blob
- * fades out and the text turns white. Photo cards: full-colour photo under a navy overlay
- * (darker at top and bottom behind the text), subtle zoom 1.0 → 1.04 on hover.
+ * Every card keeps its text in the lower part and the person's photo in a band at the top, so
+ * the name and quote never sit over a face (Maria, Dec 16). Photo cards: the photo band on navy,
+ * subtle zoom on hover. Gradient cards: the Bluehost gradient blob behind dark text; on hover the
+ * card turns navy, the photo band crossfades in (400 ms ease-out) and the text turns white.
  */
 const StoryCard = memo(function StoryCard({ t, index, shown }: { t: Testimonial; index: number; shown: boolean }) {
   const tr = useT()
@@ -62,14 +62,14 @@ const StoryCard = memo(function StoryCard({ t, index, shown }: { t: Testimonial;
   }
   const photoCard = index % 2 === 1 && !!t.photo
   const [c1, c2] = BLOBS[index % BLOBS.length]
-  const overlay = 'linear-gradient(180deg, rgba(1,24,56,0.88) 0%, rgba(1,24,56,0.25) 30%, rgba(1,24,56,0.25) 45%, rgba(1,24,56,0.92) 100%)'
+  const reveal = photoCard ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100'
   return (
     <figure
       data-card
       tabIndex={0}
       onPointerMove={tilt}
       onPointerLeave={untilt}
-      className="group relative flex h-[420px] w-[min(85vw,300px)] shrink-0 flex-col justify-between overflow-hidden rounded-[14px] border border-bh-light-200 bg-white p-6 outline-none [transition:translate_900ms_cubic-bezier(0.22,1,0.36,1),rotate_900ms_cubic-bezier(0.22,1,0.36,1),opacity_600ms_ease,transform_300ms_ease-out,box-shadow_300ms_ease-out] hover:shadow-[0_24px_48px_rgba(0,42,102,0.22)] focus-visible:ring-2 focus-visible:ring-bh-blue motion-reduce:!translate-none motion-reduce:!rotate-none motion-reduce:!opacity-100 md:w-[300px]"
+      className="group relative flex min-h-[460px] w-[min(85vw,300px)] shrink-0 flex-col overflow-hidden rounded-[14px] border border-bh-light-200 bg-white p-6 outline-none [transition:translate_900ms_cubic-bezier(0.22,1,0.36,1),rotate_900ms_cubic-bezier(0.22,1,0.36,1),opacity_600ms_ease,transform_300ms_ease-out,box-shadow_300ms_ease-out] hover:shadow-[0_24px_48px_rgba(0,42,102,0.22)] focus-visible:ring-2 focus-visible:ring-bh-blue motion-reduce:!translate-none motion-reduce:!rotate-none motion-reduce:!opacity-100 md:w-[300px]"
       style={{
         // entrance: cards rise in one after another as the section scrolls into view
         translate: shown ? '0 0' : '0 90px',
@@ -78,10 +78,20 @@ const StoryCard = memo(function StoryCard({ t, index, shown }: { t: Testimonial;
         transitionDelay: shown ? `${Math.min(index, 6) * 90}ms, ${Math.min(index, 6) * 90}ms, ${Math.min(index, 6) * 90}ms, 0ms, 0ms` : '0ms',
       }}
     >
-      {/* photo layer: always shown on photo cards, crossfades in on gradient cards */}
-      <div className={`absolute inset-0 transition-opacity duration-[400ms] ease-out ${photoCard ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100'}`}>
-        {t.photo && <img src={t.photo} alt="" draggable={false} className={`size-full object-cover object-top transition-[scale] duration-[400ms] ease-out ${photoCard ? 'group-hover:scale-[1.04]' : ''}`} />}
-        <span className="absolute inset-0" style={{ backgroundImage: overlay }} />
+      {/* navy card with the photo band at the top: always on photo cards, on hover on gradient cards */}
+      <div className={`absolute inset-0 bg-[#011838] transition-opacity duration-[400ms] ease-out ${reveal}`}>
+        {t.photo && (
+          <div className="absolute inset-x-0 top-0 h-[206px] overflow-hidden">
+            <img
+              src={t.photo}
+              alt=""
+              draggable={false}
+              className={`size-full object-cover transition-[scale] duration-[400ms] ease-out ${photoCard ? 'group-hover:scale-[1.04]' : ''}`}
+              style={{ objectPosition: t.focus ?? '50% 30%' }}
+            />
+            <span className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-b from-transparent to-[#011838]" />
+          </div>
+        )}
       </div>
       {!photoCard && (
         <div aria-hidden className="pointer-events-none absolute inset-0 transition-opacity duration-[400ms] ease-out group-hover:opacity-0 group-focus-visible:opacity-0">
@@ -89,13 +99,17 @@ const StoryCard = memo(function StoryCard({ t, index, shown }: { t: Testimonial;
           <span className="absolute -right-[25%] -top-[20%] h-[50%] w-[90%] rounded-full opacity-75 blur-[36px]" style={{ background: `radial-gradient(closest-side, ${c2}, transparent)` }} />
         </div>
       )}
-      <figcaption className={`relative flex flex-col gap-1 transition-colors duration-[400ms] ${photoCard ? 'text-white' : 'text-bh-blue-1100 group-hover:text-white group-focus-visible:text-white'}`}>
-        <span className="text-[15px] font-semibold leading-[1.3]">{t.name}</span>
-        <span className={`text-[10.5px] font-medium uppercase leading-[1.35] tracking-[0.6px] ${photoCard ? 'text-white/80' : 'text-night-sky group-hover:text-white/80 group-focus-visible:text-white/80'}`}>{tr(t.role)}</span>
-      </figcaption>
-      <blockquote className={`relative text-[14px] leading-[1.45] tracking-[-0.14px] transition-colors duration-[400ms] ${photoCard ? 'text-white' : 'text-bh-blue-1100 group-hover:text-white group-focus-visible:text-white'}`}>
-        “{tr(t.quote)}”
-      </blockquote>
+      {/* keeps the text below the photo band */}
+      <span aria-hidden className="h-[190px] shrink-0" />
+      <div className="relative mt-auto flex flex-col gap-3">
+        <figcaption className={`flex flex-col gap-1 transition-colors duration-[400ms] ${photoCard ? 'text-white' : 'text-bh-blue-1100 group-hover:text-white group-focus-visible:text-white'}`}>
+          <span className="text-[15px] font-semibold leading-[1.3]">{t.name}</span>
+          <span className={`text-[10.5px] font-medium uppercase leading-[1.35] tracking-[0.6px] ${photoCard ? 'text-white/80' : 'text-night-sky group-hover:text-white/80 group-focus-visible:text-white/80'}`}>{tr(t.role)}</span>
+        </figcaption>
+        <blockquote className={`text-[14px] leading-[1.45] tracking-[-0.14px] transition-colors duration-[400ms] ${photoCard ? 'text-white' : 'text-bh-blue-1100 group-hover:text-white group-focus-visible:text-white'}`}>
+          “{tr(t.quote)}”
+        </blockquote>
+      </div>
     </figure>
   )
 })

@@ -16,6 +16,8 @@ export interface Testimonial {
   name: string
   role: string
   photo?: string
+  /** where the face sits in the photo (CSS object-position), so the photo band frames it */
+  focus?: string
 }
 
 const featured: Testimonial[] = [
@@ -31,7 +33,12 @@ const featured: Testimonial[] = [
 
 const fromCountries: Testimonial[] = countries.flatMap(c => c.quotes.map(q => ({ quote: q.text, name: q.name, role: q.role.replace(' | ', ' · '), photo: q.photo })))
 
-const all = [...featured, ...fromCountries].filter((t, i, list) => list.findIndex(x => x.name === t.name) === i)
+// where each face sits, for photos whose face is off the usual spot (see Testimonial.focus)
+const FOCUS: Record<string, string> = { 'Douglas Reis': '50% 8%', 'Rianne Collantes': '50% 50%' }
+
+const all = [...featured, ...fromCountries]
+  .filter((t, i, list) => list.findIndex(x => x.name === t.name) === i)
+  .map(t => (FOCUS[t.name] ? { ...t, focus: FOCUS[t.name] } : t))
 
 // Cards alternate gradient – photo, and gradient cards only show the photo on hover. The people
 // with new pictures (Maria, Dec 16: "the cards in the bottom of the pages") take the photo slots
