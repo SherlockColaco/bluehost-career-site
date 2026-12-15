@@ -29,9 +29,21 @@ const greeting = "Hi, I'm Blu. I can help you find open roles, learn about our t
  */
 async function getBotReply(history: Message[]): Promise<string> {
   const last = history[history.length - 1]?.text.toLowerCase() ?? ''
-  if (/role|job|position|engineer|apply/.test(last)) return 'Great! You can browse every open role on our job search page — filter by team, country, and work type to narrow it down.'
-  if (/benefit/.test(last)) return 'Benefits vary by country. Pick a country on our Around the World page to see what’s offered there.'
-  return 'Thanks for your message! A recruiter-reviewed answer is coming soon. In the meantime, try one of the quick links above.'
+  await new Promise(r => setTimeout(r, 700))
+  const faq: [RegExp, string][] = [
+    [/^(hi|hello|hey|ol[aá]|oi)\b/, 'Hi there! 👋 Ask me about open roles, our teams, benefits, the countries we hire in, or how our hiring process works.'],
+    [/how (do|can) i apply|apply|application|hiring process|interview/, 'Applying is simple: pick a role on our job search page, hit Apply, and send your résumé. A recruiter reviews every application, and the process usually includes a recruiter chat, interviews with the team, and a final conversation before an offer.'],
+    [/remote|hybrid|office|work from home|wfh/, 'Many of our roles are remote or hybrid, and we have offices in several countries. Each job posting shows its work type, and you can filter by Remote on the job search page.'],
+    [/countr|where|location|brazil|brasil|india|argentina|philippines|canada|netherlands|united states|\busa?\b|\buk\b|italy|spain|mexico/, 'We have people all around the world, including the US, Brazil, India, Argentina, the Philippines, Canada, the Netherlands and more. Our Around the World page shows each country’s offices, benefits and stories from our people.'],
+    [/benefit|insurance|health|pto|time off|vacation|parental|retire/, 'Benefits vary by country and include things like health plans, paid time off, parental leave and retirement savings. Pick a country on our Around the World page to see what’s offered there.'],
+    [/role|job|position|opening|vacanc|career|engineer|developer/, 'Great! You can browse every open role on our job search page. Filter by team, country and work type to narrow it down.'],
+    [/team|department|engineering|marketing|support|sales|product|design/, 'Our teams span engineering, product, design, marketing, customer support and more. The Our Team page introduces each one and what they work on.'],
+    [/culture|value|affinity|group|life at|diversity|inclusion/, 'We’re a people-first team with 33 employee-led affinity groups, learning programs and a lot of fun along the way. Take a look at our Life at Bluehost page to get a feel for it.'],
+    [/salary|pay|compensation/, 'Compensation depends on the role and location. Your recruiter will walk you through the details during the process.'],
+    [/thank|thanks|obrigad/, 'You’re welcome! Anything else I can help you with? 😊'],
+  ]
+  for (const [re, answer] of faq) if (re.test(last)) return answer
+  return 'Good question! I can help with open roles, teams, benefits, our locations and the hiring process. Try one of the quick links above, or ask me about one of those topics.'
 }
 
 /** Floating "Blu" chat assistant (closed bubble → open panel), per the Chatbot frames in Figma. */
