@@ -230,17 +230,21 @@ export function HeroCube() {
       }
     }
     tiles.forEach(setSlice)
-    const tileMatrix = (t: (typeof tiles)[number]) => {
-      let m = view
+    const tileMatrix = (t: (typeof tiles)[number], base = view) => {
+      let m = base
       if (twistM && twistSet.has(t.i)) m = m.multiply(twistM)
       const ha = layerAngle[cubies[t.i].pos[1]]
       if (ha) m = m.multiply(new DOMMatrix().rotateAxisAngleSelf(0, 1, 0, ha))
       return m.multiply(cubies[t.i].rot).multiply(t.face)
     }
+    // While assembled, "up" is judged from the cube's settled pose (see orientView), not from the
+    // live view: the lean towards the pointer would otherwise flip the top picture, and an
+    // arbitrary stopping angle left it sideways when the cube came to rest near a diagonal.
+    let orientView = new DOMMatrix()
     const uprightAll = (strict = false) => {
       for (const t of tiles) {
         if (!t.media) continue
-        const m = tileMatrix(t)
+        const m = tileMatrix(t, strict ? orientView : view)
         const u = m.transformPoint(up)
         const r = m.transformPoint(right)
         // how far a picture turned by q quarter turns points up the screen (higher is better)
@@ -441,6 +445,7 @@ export function HeroCube() {
     let last = performance.now()
     let nextTwist = 1800
     let ry = 0
+    let ryTarget = 0 // assembled: the drift eases to the nearest quarter, a clean three-quarter view
     let leanX = 0
     let leanY = 0
     let wasEngaged = false
@@ -463,14 +468,18 @@ export function HeroCube() {
       const active = engaged.current && ie >= 1
       if (active !== wasEngaged) {
         wasEngaged = active
+        if (active) ryTarget = Math.round(ry / 90) * 90
         if (active) loadPictures()
         if (active) videos.forEach(v => v.pause())
         else syncVideos()
         if (!active) nextTwist = elapsed + 1400
       }
       // assembled: stop drifting and lean gently towards the pointer; otherwise drift on
-      if (!active) ry += (SPIN_DEG_PER_S * dt) / 1000
       const leanK = 1 - Math.pow(1 - 0.035, dt / 16.7) // same feel at any frame rate
+      if (!active) ry += (SPIN_DEG_PER_S * dt) / 1000
+      else ry += (ryTarget - ry) * leanK
+      // the pose the pictures are turned upright for: the settled one, without the lean or bob
+      if (active) orientView = new DOMMatrix().rotateAxisAngleSelf(1, 0, 0, -24).rotateAxisAngleSelf(0, 1, 0, -35 + ryTarget)
       leanX += ((active ? -pointer.current.y * 22 : 0) - leanX) * leanK
       leanY += ((active ? pointer.current.x * 34 : 0) - leanY) * leanK
       // a slow pull-back from filling the screen, then the swoops in close (steady while assembled)
