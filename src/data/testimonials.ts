@@ -31,4 +31,17 @@ const featured: Testimonial[] = [
 
 const fromCountries: Testimonial[] = countries.flatMap(c => c.quotes.map(q => ({ quote: q.text, name: q.name, role: q.role.replace(' | ', ' · '), photo: q.photo })))
 
-export const testimonials: Testimonial[] = [...featured, ...fromCountries].filter((t, i, all) => all.findIndex(x => x.name === t.name) === i)
+const all = [...featured, ...fromCountries].filter((t, i, list) => list.findIndex(x => x.name === t.name) === i)
+
+// Cards alternate gradient – photo, and gradient cards only show the photo on hover. The people
+// with new pictures (Maria, Dec 16: "the cards in the bottom of the pages") take the photo slots
+// so their pictures are always visible.
+const NEW_PICTURES = ['Ulises di Toro', 'Douglas Reis', 'Maria Marcondes', 'Sara Klosterman', 'Rianne Collantes']
+const onPhoto = NEW_PICTURES.map(n => all.find(t => t.name === n)).filter((t): t is Testimonial => !!t?.photo)
+const rest = all.filter(t => !onPhoto.includes(t))
+
+export const testimonials: Testimonial[] = []
+while (onPhoto.length || rest.length) {
+  const photoSlot = testimonials.length % 2 === 1
+  testimonials.push((photoSlot ? onPhoto.shift() : undefined) ?? rest.shift() ?? onPhoto.shift()!)
+}
