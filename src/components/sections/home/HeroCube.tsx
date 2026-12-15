@@ -31,6 +31,8 @@ import { useT } from '../../../i18n/I18n'
 
 import mosaicVideo from '../../../assets/video/cube/mosaic.mp4'
 import mosaicWebm from '../../../assets/video/cube/mosaic.webm'
+import mosaicHdVideo from '../../../assets/video/cube/mosaic-hd.mp4'
+import mosaicHdWebm from '../../../assets/video/cube/mosaic-hd.webm'
 
 /*
  * Every tile plays video. Playing 54 <video> elements at once would choke phones, so the 27 clips
@@ -39,11 +41,14 @@ import mosaicWebm from '../../../assets/video/cube/mosaic.webm'
  * a small canvas that copies its own cell on each new frame. MOSAIC: rebuild to change the clips.
  */
 const MOSAIC_COLS = 9
+// cell size in the phone mosaic; desktop plays a sharper copy with 384 px cells (Dec 16: the
+// opening close-up looked blurry). The tiles take the size of whichever copy plays.
 const MOSAIC_CELL = 256
+const HD_MEDIA = '(min-width: 768px)'
 const MOSAIC_CELLS = 27
 // A small still of the mosaic (public/, preloaded by index.html so it arrives with the page, not
 // after the scripts): every tile shows its cell of it from the first frame until the video plays.
-const POSTER = `${import.meta.env.BASE_URL}cube-poster.jpg`
+const POSTER = `${import.meta.env.BASE_URL}${typeof window !== 'undefined' && window.matchMedia(HD_MEDIA).matches ? 'cube-poster-hd.jpg' : 'cube-poster.jpg'}`
 const posterAt = (n: number) => `${(n % MOSAIC_COLS) * (100 / (MOSAIC_COLS - 1))}% ${Math.floor(n / MOSAIC_COLS) * (100 / (MOSAIC_CELLS / MOSAIC_COLS - 1))}%`
 /** Which of the three sides (0–2) each face of the cube shows. */
 const FACE_SIDE: Record<string, number> = { '0,0,1': 0, '0,0,-1': 0, '1,0,0': 1, '-1,0,0': 1, '0,-1,0': 2, '0,1,0': 2 }
@@ -282,12 +287,22 @@ export function HeroCube() {
     stage.height = Math.ceil(MOSAIC_CELLS / MOSAIC_COLS) * MOSAIC_CELL
     const stageCtx = stage.getContext('2d')
     const normal = new DOMPoint(0, 0, 1, 0)
+    let cellPx = MOSAIC_CELL
     const drawTiles = (src: CanvasImageSource, all = false) => {
       for (const c of canvases) {
         if (!all && tileMatrix(c.tile).transformPoint(normal).z < -0.35) continue
         const n = c.tile.video
-        c.ctx?.drawImage(src, (n % MOSAIC_COLS) * MOSAIC_CELL, Math.floor(n / MOSAIC_COLS) * MOSAIC_CELL, MOSAIC_CELL, MOSAIC_CELL, 0, 0, MOSAIC_CELL, MOSAIC_CELL)
+        c.ctx?.drawImage(src, (n % MOSAIC_COLS) * cellPx, Math.floor(n / MOSAIC_COLS) * cellPx, cellPx, cellPx, 0, 0, cellPx, cellPx)
       }
+    }
+    // match the tiles and the staging canvas to the copy that is playing
+    const fitSize = () => {
+      const c = Math.round(mosaic.videoWidth / MOSAIC_COLS)
+      if (!c || c === cellPx) return
+      cellPx = c
+      stage.width = MOSAIC_COLS * c
+      stage.height = Math.ceil(MOSAIC_CELLS / MOSAIC_COLS) * c
+      canvases.forEach(cv => cv.ctx && ((cv.ctx.canvas.width = c), (cv.ctx.canvas.height = c)))
     }
     // phones refresh the tiles at most ~15 times a second (the clips stay smooth enough; the cube's
     // own motion keeps the full frame rate)
@@ -297,6 +312,7 @@ export function HeroCube() {
       if (!mosaic || mosaic.readyState < 2 || mosaic.currentTime === lastVideoTime || now - lastDraw < minGap) return
       lastVideoTime = mosaic.currentTime
       lastDraw = now
+      fitSize()
       if (stageCtx) {
         stageCtx.drawImage(mosaic, 0, 0, stage.width, stage.height)
         drawTiles(stage)
@@ -454,7 +470,8 @@ export function HeroCube() {
     // small screens: the cube already spans most of the width, so it starts less magnified and
     // swoops in less (huge 3D layers are also what makes phones drop frames)
     const narrow = window.matchMedia('(max-width: 767px)').matches
-    const introFrom = narrow ? 2.6 : 5.2
+    // (5.2 / 2.6 before Dec 16: a tile then filled half the screen and the clips looked soft)
+    const introFrom = narrow ? 2 : 3
     const zoomAmp = narrow ? 0.45 : 1
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame)
@@ -534,6 +551,8 @@ export function HeroCube() {
       <div ref={root} data-assembled={assembled || undefined} className="group/cube relative aspect-square w-[min(380px,64vw)] will-change-transform [transform-style:preserve-3d]">
         {/* the one video behind every tile (drawn into the tiles' canvases, never shown itself) */}
         <video aria-hidden muted loop playsInline autoPlay preload="auto" className="pointer-events-none absolute left-0 top-0 size-px opacity-0">
+          <source src={mosaicHdVideo} type="video/mp4" media={HD_MEDIA} />
+          <source src={mosaicHdWebm} type="video/webm" media={HD_MEDIA} />
           <source src={mosaicVideo} type="video/mp4" />
           <source src={mosaicWebm} type="video/webm" />
         </video>

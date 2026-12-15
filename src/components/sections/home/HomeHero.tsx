@@ -33,13 +33,21 @@ function HeroTagline() {
         </p>
       </div>
     )
+  // side by side (xl up): "Imagine / where / you'll go." in three lines (Dec 16) and "Build it here."
+  // level with its last line, each the same distance from the cube
+  const [w1, w2, ...rest] = t("Imagine where you'll go.").split(' ')
   return (
     <div
       aria-hidden
-      className={`pointer-events-none absolute inset-0 z-[2] mx-auto flex max-w-[1600px] flex-col items-center justify-between px-4 pb-14 pt-[84px] text-center transition-opacity duration-[1200ms] ease-out md:pb-20 md:pt-[110px] xl:flex-row xl:px-[4.8%] xl:py-0 xl:text-left ${phase ? 'opacity-100' : 'opacity-0'}`}
+      className={`pointer-events-none absolute inset-0 z-[2] flex flex-col items-center justify-between px-4 pb-14 pt-[84px] text-center transition-opacity duration-[1200ms] ease-out md:pb-20 md:pt-[110px] xl:grid xl:grid-cols-[1fr_600px_1fr] xl:items-center xl:gap-[clamp(28px,3vw,72px)] xl:px-[4.8%] xl:py-0 xl:text-left ${phase ? 'opacity-100' : 'opacity-0'}`}
     >
-      <p className={`text-[clamp(24px,4vw,40px)] leading-[1.2] xl:max-w-[8em] xl:text-[clamp(36px,3.2vw,48px)] ${line}`}>{t("Imagine where you'll go.")}</p>
-      <p className={`text-[clamp(24px,4vw,40px)] leading-[1.2] xl:text-[clamp(36px,3.2vw,48px)] ${line}`}>{t('Build it here.')}</p>
+      <p className={`text-[clamp(24px,4vw,40px)] leading-[1.15] xl:justify-self-end xl:text-[clamp(36px,3.2vw,54px)] ${line}`}>
+        {w1} <br className="hidden xl:inline" />
+        {w2} <br className="hidden xl:inline" />
+        {rest.join(' ')}
+      </p>
+      <span className="hidden xl:block" />
+      <p className={`text-[clamp(24px,4vw,40px)] leading-[1.15] xl:translate-y-[1.15em] xl:justify-self-start xl:whitespace-nowrap xl:text-[clamp(36px,3.2vw,54px)] ${line}`}>{t('Build it here.')}</p>
     </div>
   )
 }
