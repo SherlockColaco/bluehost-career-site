@@ -9,6 +9,8 @@ import { ptPlaces } from './ptPlaces'
 const core: Record<string, string> = {
   // Global / header / menus
   'Careers at Bluehost': 'Carreiras na Bluehost',
+  "Imagine where you'll go.": 'Imagine aonde você vai chegar.',
+  'Build it here.': 'Construa aqui.',
   'Life at Bluehost': 'Vida na Bluehost',
   'Life at bluehost': 'Vida na Bluehost',
   'Our team': 'Nossos times',

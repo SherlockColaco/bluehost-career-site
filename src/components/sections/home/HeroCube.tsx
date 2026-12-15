@@ -23,9 +23,10 @@ import { useT } from '../../../i18n/I18n'
  * assembled it leans towards the pointer so the visitor can look round it. Leaving lets it
  * scramble and drift again. The idle scramble is kept to at most 8 twists so assembling is quick.
  *
- * MEDIA: every tile plays a clip from the "06. Homepage Hero assets" folder Maria shared (Dec 11),
- * through one mosaic video (see below); the assembled sides show the six pictures from its
- * "Pictures for the assembled sides" folder (img/cube-faces).
+ * MEDIA (Maria, Dec 15, "3. Homepage Cube" folder): three sides, each with nine numbered videos in
+ * their order on the side (1–3 top row, 4–6 middle, 7–9 bottom) and the complete picture the side
+ * forms when assembled (img/cube-faces/side-N.jpg). Side 1 is on the front and back, side 2 on the
+ * left and right, side 3 on the top and bottom, so neighbouring sides always differ.
  */
 
 import mosaicVideo from '../../../assets/video/cube/mosaic.mp4'
@@ -33,26 +34,20 @@ import mosaicPoster from '../../../assets/video/cube/mosaic.jpg'
 import mosaicWebm from '../../../assets/video/cube/mosaic.webm'
 
 /*
- * Every tile plays video (Maria, Dec 11: "fill all the squares with videos"). Playing 54 <video>
- * elements at once would choke phones, so the 54 clips (cut from the "Homepage Hero assets" folder:
- * AI Builder Tours, employee and customer stories, events) are packed into one 9×6 mosaic video,
- * each cell a 6 s seamless loop. One video decodes; every tile is a small canvas that copies its
- * own cell on each new frame. MOSAIC: rebuild the mosaic to change the clips (cells 200 px).
+ * Every tile plays video. Playing 54 <video> elements at once would choke phones, so the 27 clips
+ * (a 6 s seamless loop cut from each video, title cards and subtitles left out) are packed into
+ * one 9×3 mosaic video: row = side, column = the video's number. One video decodes; every tile is
+ * a small canvas that copies its own cell on each new frame. MOSAIC: rebuild to change the clips.
  */
 const MOSAIC_COLS = 9
-const MOSAIC_CELL = 200
-const MOSAIC_CELLS = 54
+const MOSAIC_CELL = 256
+const MOSAIC_CELLS = 27
+/** Which of the three sides (0–2) each face of the cube shows. */
+const FACE_SIDE: Record<string, number> = { '0,0,1': 0, '0,0,-1': 0, '1,0,0': 1, '-1,0,0': 1, '0,-1,0': 2, '0,1,0': 2 }
 const faceImages = import.meta.glob<string>('../../../assets/img/cube-faces/*.jpg', { eager: true, import: 'default' })
 const faceImage = (name: string) => Object.entries(faceImages).find(([p]) => p.endsWith(`/${name}.jpg`))?.[1] ?? ''
-/** The full picture each side forms once the cube is assembled ("Pictures for the assembled sides", Dec 11). */
-const FACE_PICTURES: Record<string, string> = {
-  '0,0,1': faceImage('austin'),
-  '1,0,0': faceImage('new-york'),
-  '0,0,-1': faceImage('san-francisco-1'),
-  '-1,0,0': faceImage('wordcamp-us'),
-  '0,-1,0': faceImage('san-francisco-2'),
-  '0,1,0': faceImage('codecon-brasil'),
-}
+/** The full picture each side forms once the cube is assembled ("00. Complete picture", Dec 15). */
+const FACE_PICTURES: Record<string, string> = Object.fromEntries(Object.entries(FACE_SIDE).map(([key, side]) => [key, faceImage(`side-${side + 1}`)]))
 
 type Axis = 0 | 1 | 2
 type Vec = [number, number, number]
@@ -173,12 +168,6 @@ export function HeroCube() {
   }
   const [homeCells] = useState(() => cubies.map(c => c.stickers.map(key => homeCell(c.pos, key))))
 
-  // Which mosaic cell each sticker shows: stepping by 29 (coprime with 54) spreads the clips so
-  // neighbouring tiles come from different videos.
-  const [cellOf] = useState(() => {
-    let n = 0
-    return cubies.map(c => c.stickers.map(() => (n++ * 29) % MOSAIC_CELLS))
-  })
 
   useEffect(() => {
     const el = root.current
@@ -201,6 +190,7 @@ export function HeroCube() {
     const ro = new ResizeObserver(placeAll)
     ro.observe(el)
 
+    let lastVideoTime = -1 // the mosaic frame last copied into the tiles
     // ---- keep every picture upright on screen ----
     const tiles = cubies.flatMap((c, i) =>
       c.stickers.map((key, k) => ({
@@ -209,6 +199,8 @@ export function HeroCube() {
         media: cubieEls.current[i]?.children[k]?.querySelector<HTMLElement>('[data-media]') ?? null,
         slice: cubieEls.current[i]?.children[k]?.querySelector<HTMLElement>('[data-slice]') ?? null,
         cell: homeCells[i][k],
+        side: FACE_SIDE[key],
+        video: 0, // its mosaic cell: its side's video for the grid spot it fills
         q: 0, // current quarter turn (0–3)
         angle: 0, // cumulative degrees, so each change spins the short way
       })),
@@ -230,6 +222,12 @@ export function HeroCube() {
       const sx = Math.round(gx * Math.cos(a) + gy * Math.sin(a))
       const sy = Math.round(-gx * Math.sin(a) + gy * Math.cos(a))
       t.slice.style.backgroundPosition = `${(sx + 1) * 50}% ${(sy + 1) * 50}%`
+      // the clip follows the same spot, so an upright side plays videos 1–9 in reading order
+      const video = t.side * 9 + (sy + 1) * 3 + (sx + 1)
+      if (video !== t.video) {
+        t.video = video
+        lastVideoTime = -1 // redraw on the next frame
+      }
     }
     tiles.forEach(setSlice)
     const tileMatrix = (t: (typeof tiles)[number]) => {
@@ -266,10 +264,7 @@ export function HeroCube() {
     // tile copies its cell on each new frame (the poster until the video has data)
     const videos = [...el.querySelectorAll('video')]
     const mosaic = videos[0]
-    const canvases = [...el.querySelectorAll<HTMLCanvasElement>('canvas[data-cell]')].map((cv, j) => {
-      const n = Number(cv.dataset.cell)
-      return { ctx: cv.getContext('2d'), sx: (n % MOSAIC_COLS) * MOSAIC_CELL, sy: Math.floor(n / MOSAIC_COLS) * MOSAIC_CELL, tile: tiles[j] }
-    })
+    const canvases = [...el.querySelectorAll<HTMLCanvasElement>('canvas[data-tile]')].map((cv, j) => ({ ctx: cv.getContext('2d'), tile: tiles[j] }))
     // The video frame is copied once into a staging canvas, and the tiles copy from that:
     // reading a video frame is the slow part on phones (iOS above all), so it happens once,
     // not once per tile. Tiles turned away from the viewer are skipped (they can't be seen).
@@ -281,7 +276,8 @@ export function HeroCube() {
     const drawTiles = (src: CanvasImageSource, all = false) => {
       for (const c of canvases) {
         if (!all && tileMatrix(c.tile).transformPoint(normal).z < -0.35) continue
-        c.ctx?.drawImage(src, c.sx, c.sy, MOSAIC_CELL, MOSAIC_CELL, 0, 0, MOSAIC_CELL, MOSAIC_CELL)
+        const n = c.tile.video
+        c.ctx?.drawImage(src, (n % MOSAIC_COLS) * MOSAIC_CELL, Math.floor(n / MOSAIC_COLS) * MOSAIC_CELL, MOSAIC_CELL, MOSAIC_CELL, 0, 0, MOSAIC_CELL, MOSAIC_CELL)
       }
     }
     const poster = new Image()
@@ -292,7 +288,6 @@ export function HeroCube() {
     // phones refresh the tiles at most ~15 times a second (the clips stay smooth enough; the cube's
     // own motion keeps the full frame rate)
     const minGap = window.matchMedia('(pointer: coarse), (max-width: 767px)').matches ? 1000 / 15 : 0
-    let lastVideoTime = -1
     let lastDraw = -Infinity
     const drawVideo = (now: number) => {
       if (!mosaic || mosaic.readyState < 2 || mosaic.currentTime === lastVideoTime || now - lastDraw < minGap) return
@@ -553,13 +548,13 @@ export function HeroCube() {
             }}
             className="absolute left-1/3 top-1/3 size-1/3 [transform-style:preserve-3d]"
           >
-            {c.stickers.map((key, k) => {
+            {c.stickers.map(key => {
               return (
                 <div key={key} className="absolute inset-[-0.5px] [backface-visibility:hidden]" style={{ transform: `${FACE_T[key]} translateZ(calc(var(--cell, 110px) / 2))` }}>
                   <div className="size-full overflow-hidden bg-[#196cdf]">
                     <div data-media className="relative size-full transition-[rotate] duration-500 ease-out">
                       {/* this tile's clip: its cell of the mosaic video, copied in every frame */}
-                      <canvas data-cell={cellOf[i][k]} width={MOSAIC_CELL} height={MOSAIC_CELL} className="block size-full" />
+                      <canvas data-tile width={MOSAIC_CELL} height={MOSAIC_CELL} className="block size-full" />
                       {/* this tile's piece of its side's full picture (shown while assembled) */}
                       <div
                         data-slice
