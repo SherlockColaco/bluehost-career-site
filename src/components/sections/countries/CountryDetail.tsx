@@ -54,7 +54,7 @@ export function OfficeCard({ office, country }: { office: Office; country: Count
 
 export function OfficeCards({ country }: { country: Country }) {
   return (
-    <div className={`mx-auto grid w-full gap-[30px] ${country.offices.length > 1 ? 'max-w-[1198px] lg:grid-cols-2' : 'max-w-[584px]'}`}>
+    <div className={`mx-auto grid w-full gap-[30px] ${country.offices.length > 1 ? 'max-w-[1198px] lg:grid-cols-2 lg:[&>*:last-child:nth-child(odd)]:col-span-2 lg:[&>*:last-child:nth-child(odd)]:mx-auto lg:[&>*:last-child:nth-child(odd)]:w-[calc(50%-15px)]' : 'max-w-[584px]'}`}>
       {country.offices.map(o => (
         <OfficeCard key={o.city} office={o} country={country} />
       ))}

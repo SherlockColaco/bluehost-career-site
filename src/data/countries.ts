@@ -20,7 +20,9 @@ import flagUk from '../assets/img/flags/united-kingdom.svg'
 import flagUs from '../assets/img/flags/united-states.svg'
 import brazilRemote from '../assets/img/offices/brazil-remote.jpg'
 import buenosAires from '../assets/img/offices/buenos-aires.jpg'
+import argentinaRemote from '../assets/img/offices/argentina-remote.jpg'
 import canadaRemote from '../assets/img/offices/canada-remote.jpg'
+import usRemote from '../assets/img/offices/united-states-remote.jpg'
 import catania from '../assets/img/offices/catania.jpg'
 import cebu from '../assets/img/offices/cebu.jpg'
 import florianopolis from '../assets/img/offices/florianopolis.jpg'
@@ -104,6 +106,7 @@ const countryList: Country[] = [
     offices: [
       { label: 'office 1', city: 'Jacksonville', image: jacksonville, coords: [30.33, -81.66] },
       { label: 'office 2', city: 'Provo', image: provo, coords: [40.23, -111.66] },
+      { label: 'remote', city: 'Remote across the country', image: usRemote, remote: true },
     ],
     quotes: [
       {
@@ -126,7 +129,10 @@ const countryList: Country[] = [
       'Our team in Argentina is a close-knit group of engineers who make sure what we ship is reliable, secure, and ready for millions of customers. From Buenos Aires and remote locations, they bring deep technical expertise, a strong sense of ownership, and the kind of long-term connections that turn colleagues into community.',
     teams: ['technology-and-engineering'],
     values: ['Quality', 'ownership', 'community'],
-    offices: [{ label: 'office', city: 'Buenos Aires', image: buenosAires, coords: [-34.6, -58.38] }],
+    offices: [
+      { label: 'office', city: 'Buenos Aires', image: buenosAires, coords: [-34.6, -58.38] },
+      { label: 'remote', city: 'Remote across the country', image: argentinaRemote, remote: true },
+    ],
     quotes: [
       {
         text: 'Being part of a company that puts people first makes you feel valued and reminds you that your work improves the customer experience. I was given the chance to take on management roles because leaders trusted me and chose to invest in my career.',
