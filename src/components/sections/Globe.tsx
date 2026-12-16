@@ -32,8 +32,37 @@ let landPromise: Promise<Land> | null = null
 const loadLand = () =>
   (landPromise ??= import('world-atlas/countries-110m.json').then(m => {
     const topo = m.default as unknown as Topology<{ countries: GeometryCollection }>
-    return feature(topo, topo.objects.countries) as Land
+    const land = feature(topo, topo.objects.countries) as Land
+    addIndiaNorth(land)
+    return land
   }))
+
+/**
+ * The world-atlas outline of India stops at the Line of Control, which cuts off the "head" of the
+ * map Indian visitors know. Swap its northern edge for India's official boundary (all of Jammu &
+ * Kashmir and Ladakh), and draw India last so it sits above its neighbours' shapes there.
+ */
+const INDIA_NORTH: [number, number][] = [
+  [74.0, 32.95], [73.65, 33.2], [73.45, 33.7], [73.55, 34.3], [73.3, 34.75], [72.6, 35.25], [72.35, 35.9],
+  [71.95, 36.5], [72.6, 36.85], [73.7, 36.9], [74.5, 37.05], [75.15, 37.1], [75.5, 36.9], [75.95, 36.65],
+  [76.6, 36.25], [77.0, 35.95], [77.8, 35.6], [78.4, 35.9], [79.0, 36.1], [79.8, 35.9], [80.3, 35.5],
+  [80.25, 35.0], [80.0, 34.6], [79.5, 34.35], [79.0, 33.8],
+]
+function addIndiaNorth(land: Land) {
+  const i = land.features.findIndex(f => String(f.id) === '356')
+  if (i < 0) return
+  const india = land.features[i]
+  if (india.geometry.type !== 'Polygon') return
+  const ring = india.geometry.coordinates[0]
+  // the stretch of the old border from north of Jammu (74.45, 32.77) round to Ladakh (78.81, 33.51)
+  const near = (p: number[], lon: number, lat: number) => Math.abs(p[0] - lon) < 0.05 && Math.abs(p[1] - lat) < 0.05
+  const a = ring.findIndex(p => near(p, 74.45, 32.77))
+  const b = ring.findIndex(p => near(p, 78.81, 33.51))
+  if (a < 0 || b <= a) return
+  india.geometry.coordinates[0] = [...ring.slice(0, a + 1), ...INDIA_NORTH, ...ring.slice(b)]
+  land.features.splice(i, 1)
+  land.features.push(india)
+}
 
 type Rotation = [number, number]
 /** Whether a [lon, lat] point faces the viewer for the given rotation. */
