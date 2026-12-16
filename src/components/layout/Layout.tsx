@@ -3,8 +3,9 @@ import { Outlet, useLocation } from 'react-router-dom'
 import { ChatWidget } from './ChatWidget'
 import { Header } from './Header'
 
-/** Pages whose hero is dark (white nav text). Everything else gets the light nav. */
-const darkHeroRoutes = [/^\/$/, /^\/around-the-world$/, /^\/life-at-bluehost$/]
+/** Pages whose hero is dark (white nav text). Everything else gets the dark nav text. Life at
+ * Bluehost's hero is a light gradient, so it takes the dark text too. */
+const darkHeroRoutes = [/^\/$/, /^\/around-the-world$/]
 
 export function Layout() {
   const { pathname, hash } = useLocation()
