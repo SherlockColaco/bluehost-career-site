@@ -84,14 +84,17 @@ const StoryCard = memo(function StoryCard({ t, index, shown }: { t: Testimonial;
         {t.tall ? (
           // full-height portrait: fills the card, face at the top, text on a dark fade below
           <>
-            <img
-              src={t.tall.src}
-              alt=""
-              draggable={false}
-              className={`absolute inset-0 size-full origin-top object-cover transition-[scale] duration-[400ms] ease-out ${photoCard ? 'group-hover:scale-[1.04]' : ''}`}
-              style={{ objectPosition: t.tall.focus }}
-            />
-            <span className="absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-b from-transparent via-[#011838]/75 via-40% to-[#011838]" />
+            <div className="absolute inset-0" style={{ scale: t.tall.zoom ?? 1, transformOrigin: t.tall.focus }}>
+              <img
+                src={t.tall.src}
+                alt=""
+                draggable={false}
+                className={`size-full origin-top object-cover transition-[scale] duration-[400ms] ease-out ${photoCard ? 'group-hover:scale-[1.04]' : ''}`}
+                style={{ objectPosition: t.tall.focus }}
+              />
+            </div>
+            <span className="absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-[#011838]/90 via-[#011838]/55 to-transparent" />
+            <span className="absolute inset-x-0 bottom-0 h-[55%] bg-gradient-to-b from-transparent via-[#011838]/75 via-40% to-[#011838]" />
           </>
         ) : t.photo && (
           <div className="absolute inset-x-0 top-0 aspect-square overflow-hidden">
@@ -112,17 +115,39 @@ const StoryCard = memo(function StoryCard({ t, index, shown }: { t: Testimonial;
           <span className="absolute -right-[25%] -top-[20%] h-[50%] w-[90%] rounded-full opacity-75 blur-[36px]" style={{ background: `radial-gradient(closest-side, ${c2}, transparent)` }} />
         </div>
       )}
-      {/* keeps the text below the photo band */}
-      <span aria-hidden className={t.tall ? 'min-h-[250px] flex-1' : 'mb-6 aspect-square w-full shrink-0'} />
-      <div className="relative mt-auto flex flex-col gap-3">
-        <figcaption className={`flex flex-col gap-1 transition-colors duration-[400ms] ${photoCard ? 'text-white' : 'text-bh-blue-1100 group-hover:text-white group-focus-visible:text-white'}`}>
-          <span className="text-[15px] font-semibold leading-[1.3]">{t.name}</span>
-          <span className={`text-[10.5px] font-medium uppercase leading-[1.35] tracking-[0.6px] ${photoCard ? 'text-white/80' : 'text-night-sky group-hover:text-white/80 group-focus-visible:text-white/80'}`}>{tr(t.role)}</span>
-        </figcaption>
-        <blockquote className={`text-[14px] leading-[1.45] tracking-[-0.14px] transition-colors duration-[400ms] ${photoCard ? 'text-white' : 'text-bh-blue-1100 group-hover:text-white group-focus-visible:text-white'}`}>
-          “{tr(t.quote)}”
-        </blockquote>
-      </div>
+      {(() => {
+        const caption = (
+          <figcaption className={`relative flex flex-col gap-1 transition-colors duration-[400ms] ${photoCard ? 'text-white' : 'text-bh-blue-1100 group-hover:text-white group-focus-visible:text-white'}`}>
+            <span className="text-[15px] font-semibold leading-[1.3]">{t.name}</span>
+            <span className={`text-[10.5px] font-medium uppercase leading-[1.35] tracking-[0.6px] ${photoCard ? 'text-white/80' : 'text-night-sky group-hover:text-white/80 group-focus-visible:text-white/80'}`}>{tr(t.role)}</span>
+          </figcaption>
+        )
+        const quote = (
+          <blockquote className={`relative text-[14px] leading-[1.45] tracking-[-0.14px] transition-colors duration-[400ms] ${photoCard ? 'text-white' : 'text-bh-blue-1100 group-hover:text-white group-focus-visible:text-white'}`}>
+            “{tr(t.quote)}”
+          </blockquote>
+        )
+        // Figma (full-height portraits): name and role at the top, the face in the middle, the
+        // quote at the bottom
+        if (t.tall)
+          return (
+            <>
+              {caption}
+              <span aria-hidden className="min-h-[200px] flex-1" />
+              {quote}
+            </>
+          )
+        return (
+          <>
+            {/* keeps the text below the photo band */}
+            <span aria-hidden className="mb-6 aspect-square w-full shrink-0" />
+            <div className="relative mt-auto flex flex-col gap-3">
+              {caption}
+              {quote}
+            </div>
+          </>
+        )
+      })()}
     </figure>
   )
 })

@@ -22,7 +22,7 @@ export interface Testimonial {
   /** where the face sits in the photo (CSS object-position), so the photo band frames it */
   focus?: string
   /** a full-height portrait: fills the whole card, framed so the face sits above the text */
-  tall?: { src: string; focus: string }
+  tall?: { src: string; focus: string; zoom?: number }
   /** shown as a photo card (photo always visible) instead of a gradient card */
   photoCard?: boolean
 }
@@ -46,7 +46,7 @@ const FOCUS: Record<string, string> = { 'Rianne Collantes': '50% 0%' }
 // Full-height pictures (Maria, Dec 17: "with the portrait format we can frame it in a way they'll
 // fill the entire background, without the texts in people's faces")
 const TALL: Record<string, Testimonial['tall']> = {
-  'Ulises di Toro': { src: ulisesTall, focus: '50% 0%' },
+  'Ulises di Toro': { src: ulisesTall, focus: '50% 22%', zoom: 1.3 },
   'Maria Marcondes': { src: mariaTall, focus: '50% 0%' },
   'Sara Klosterman': { src: saraTall, focus: '50% 30%' },
 }
