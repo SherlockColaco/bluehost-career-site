@@ -10,16 +10,17 @@ import { Testimonials } from '../components/sections/Testimonials'
 import { PullUp } from '../components/ui/PullUp'
 import { VideoSection } from '../components/sections/VideoSection'
 
-// Brand banner video, served from Newfold's Scene7 media server.
-// VITE_BRAND_VIDEO_URL can point it elsewhere (e.g. a smaller copy for previews).
-const BRAND_VIDEO = import.meta.env.VITE_BRAND_VIDEO_URL || 'https://newfold.scene7.com/is/content/NewfoldDigital/banner-4'
+// Career site film (Carrer site_v2, Dec 17 — still being refined; was Newfold's Scene7 "banner-4").
+// 1080p web copy in /public. VITE_BRAND_VIDEO_URL can point it elsewhere (e.g. a smaller copy for previews).
+const BRAND_VIDEO = import.meta.env.VITE_BRAND_VIDEO_URL || `${import.meta.env.BASE_URL}career-video.mp4`
+const BRAND_POSTER = `${import.meta.env.BASE_URL}career-video-poster.jpg`
 
 export default function HomePage() {
   return (
     <>
       <HomeHero />
       <WhyBluehost />
-      <VideoSection src={BRAND_VIDEO} title="Life at Bluehost" autoPlay />
+      <VideoSection src={BRAND_VIDEO} poster={BRAND_POSTER} title="Life at Bluehost" autoPlay />
       <Numbers />
       {/* the globe's section slides up over the frozen functions carousel (ref. jobs.uber.com) */}
       <PullUp under={<TeamsCarousel />}>
