@@ -9,6 +9,9 @@ import rakshitha from '../assets/img/people/rakshitha-rai.png'
 import brittney from '../assets/img/people/brittney-baring.jpg'
 import candice from '../assets/img/people/candice-bethea.jpg'
 import chelsey from '../assets/img/people/chelsey-attia.jpg'
+import ulisesTall from '../assets/img/people/ulises-di-toro-tall.jpg'
+import mariaTall from '../assets/img/people/maria-marcondes-tall.jpg'
+import saraTall from '../assets/img/people/sara-klosterman-tall.jpg'
 import { countries } from './countries'
 
 export interface Testimonial {
@@ -18,6 +21,8 @@ export interface Testimonial {
   photo?: string
   /** where the face sits in the photo (CSS object-position), so the photo band frames it */
   focus?: string
+  /** a full-height portrait: fills the whole card, framed so the face sits above the text */
+  tall?: { src: string; focus: string }
   /** shown as a photo card (photo always visible) instead of a gradient card */
   photoCard?: boolean
 }
@@ -38,24 +43,40 @@ const fromCountries: Testimonial[] = countries.flatMap(c => c.quotes.map(q => ({
 // where each face sits, for photos whose face is off the usual spot (see Testimonial.focus)
 const FOCUS: Record<string, string> = { 'Rianne Collantes': '50% 0%' }
 
+// Full-height pictures (Maria, Dec 17: "with the portrait format we can frame it in a way they'll
+// fill the entire background, without the texts in people's faces")
+const TALL: Record<string, Testimonial['tall']> = {
+  'Ulises di Toro': { src: ulisesTall, focus: '50% 0%' },
+  'Maria Marcondes': { src: mariaTall, focus: '50% 0%' },
+  'Sara Klosterman': { src: saraTall, focus: '50% 30%' },
+}
+
 const all = [...featured, ...fromCountries]
   .filter((t, i, list) => list.findIndex(x => x.name === t.name) === i)
-  .map(t => (FOCUS[t.name] ? { ...t, focus: FOCUS[t.name] } : t))
+  .map(t => ({ ...t, ...(FOCUS[t.name] && { focus: FOCUS[t.name] }), ...(TALL[t.name] && { tall: TALL[t.name] }) }))
 
-// PRIMARY (feedback: "feature Douglas, Chelsea and Rianne as the primary testimonials that
-// represent us … diversity, and they have the sharpest images") open the row. After them, the
-// people with new pictures land on photo slots so their pictures are always visible.
-const PRIMARY = ['Douglas Reis', 'Chelsey Attia', 'Rianne Collantes']
-const NEW_PICTURES = ['Ulises di Toro', 'Maria Marcondes', 'Sara Klosterman']
-const byName = (names: string[]) => names.map(n => all.find(t => t.name === n)).filter((t): t is Testimonial => !!t?.photo)
-const primary = byName(PRIMARY)
-const onPhoto = byName(NEW_PICTURES)
-const rest = all.filter(t => !primary.includes(t) && !onPhoto.includes(t))
+/*
+ * Order (Nikki, Dec 17): the people with the best pictures first, then everyone else. One rhythm
+ * along the whole row: gradient card (photo on hover), photo card, gradient, photo, …
+ * After the lead-in, low-quality pictures (or ones the text would cover) take the gradient slots
+ * and the sharpest / full-height pictures take the photo slots, otherwise keeping list order.
+ */
+const LEAD = ['Andrew Jackson', 'Chelsey Attia', 'Candice Bethea', 'Douglas Reis', 'Jose Castellano', 'Rakshitha Rai']
+const LOW_QUALITY = ['Jorge Tristan', 'Raymond van Bergen', 'Maaz Mansoor', 'Blair Penney', 'Brittney Baring', 'Nikhil Sharma', 'Judith Terbeek-Arts']
+const BEST = ['Ulises di Toro', 'Maria Marcondes', 'Sara Klosterman', 'Rianne Collantes']
 
-const ordered: Testimonial[] = [...primary]
-for (let i = 0; onPhoto.length || rest.length; i++) {
-  ordered.push((i % 2 === 1 ? onPhoto.shift() : undefined) ?? rest.shift() ?? onPhoto.shift()!)
+const lead = LEAD.map(n => all.find(t => t.name === n)).filter((t): t is Testimonial => !!t)
+const others = all.filter(t => !lead.includes(t))
+const isLow = (t: Testimonial) => !t.photo || LOW_QUALITY.some(n => n.toLowerCase() === t.name.toLowerCase())
+const best = BEST.map(n => others.find(t => t.name === n)).filter((t): t is Testimonial => !!t)
+const low = others.filter(t => isLow(t) && !best.includes(t))
+const mid = others.filter(t => !best.includes(t) && !low.includes(t))
+const photoQueue = [...best, ...mid]
+const gradientQueue = [...low]
+
+const ordered: Testimonial[] = [...lead]
+while (photoQueue.length || gradientQueue.length) {
+  const photoSlot = ordered.length % 2 === 1
+  ordered.push((photoSlot ? photoQueue.shift() ?? gradientQueue.shift() : gradientQueue.shift() ?? photoQueue.shift())!)
 }
-// one rhythm along the whole row (feedback: "keep the same order but keep them alternate visible
-// by default"): photo card, gradient card (photo on hover), photo card, …
-export const testimonials: Testimonial[] = ordered.map((t, i) => ({ ...t, photoCard: i % 2 === 0 }))
+export const testimonials: Testimonial[] = ordered.map((t, i) => ({ ...t, photoCard: i % 2 === 1 }))

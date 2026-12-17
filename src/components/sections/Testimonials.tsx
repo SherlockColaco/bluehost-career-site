@@ -43,7 +43,8 @@ const BLOBS: [string, string][] = [
 /*
  * "For Dev Team – Testimonials": cards alternate gradient – photo – gradient – photo.
  * Every card keeps its text in the lower part and the person's photo in a band at the top, so
- * the name and quote never sit over a face (Maria, Dec 16). Photo cards: the photo band on navy,
+ * the name and quote never sit over a face (Maria, Dec 16). Full-height portraits fill the whole
+ * card instead, face at the top and the text on a dark fade over the body (Dec 17). Photo cards: the photo band on navy,
  * subtle zoom on hover. Gradient cards: the Bluehost gradient blob behind dark text; on hover the
  * card turns navy, the photo band crossfades in (400 ms ease-out) and the text turns white.
  */
@@ -60,7 +61,7 @@ const StoryCard = memo(function StoryCard({ t, index, shown }: { t: Testimonial;
   const untilt = (e: React.PointerEvent<HTMLElement>) => {
     e.currentTarget.style.transform = ''
   }
-  const photoCard = (t.photoCard ?? index % 2 === 1) && !!t.photo
+  const photoCard = (t.photoCard ?? index % 2 === 1) && !!(t.photo || t.tall)
   const [c1, c2] = BLOBS[index % BLOBS.length]
   const reveal = photoCard ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100'
   return (
@@ -80,7 +81,19 @@ const StoryCard = memo(function StoryCard({ t, index, shown }: { t: Testimonial;
     >
       {/* navy card with the photo band at the top: always on photo cards, on hover on gradient cards */}
       <div className={`absolute inset-0 bg-[#011838] transition-opacity duration-[400ms] ease-out ${reveal}`}>
-        {t.photo && (
+        {t.tall ? (
+          // full-height portrait: fills the card, face at the top, text on a dark fade below
+          <>
+            <img
+              src={t.tall.src}
+              alt=""
+              draggable={false}
+              className={`absolute inset-0 size-full origin-top object-cover transition-[scale] duration-[400ms] ease-out ${photoCard ? 'group-hover:scale-[1.04]' : ''}`}
+              style={{ objectPosition: t.tall.focus }}
+            />
+            <span className="absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-b from-transparent via-[#011838]/75 via-40% to-[#011838]" />
+          </>
+        ) : t.photo && (
           <div className="absolute inset-x-0 top-0 aspect-square overflow-hidden">
             <img
               src={t.photo}
@@ -100,7 +113,7 @@ const StoryCard = memo(function StoryCard({ t, index, shown }: { t: Testimonial;
         </div>
       )}
       {/* keeps the text below the photo band */}
-      <span aria-hidden className="mb-6 aspect-square w-full shrink-0" />
+      <span aria-hidden className={t.tall ? 'min-h-[250px] flex-1' : 'mb-6 aspect-square w-full shrink-0'} />
       <div className="relative mt-auto flex flex-col gap-3">
         <figcaption className={`flex flex-col gap-1 transition-colors duration-[400ms] ${photoCard ? 'text-white' : 'text-bh-blue-1100 group-hover:text-white group-focus-visible:text-white'}`}>
           <span className="text-[15px] font-semibold leading-[1.3]">{t.name}</span>
