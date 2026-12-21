@@ -78,31 +78,33 @@ const StoryCard = memo(function StoryCard({ t, index, shown }: { t: Testimonial;
         className={`pointer-events-none absolute -inset-x-[20%] top-[45%] -bottom-[23%] rounded-[50%] blur-[35px] ${offHover}`}
         style={{ background: 'linear-gradient(90deg, #dbebfb, #b2d0fa 50%, #95b4ec)' }}
       />
-      {/* photo band */}
-      <div aria-hidden className="relative h-[240px] shrink-0 overflow-hidden">
+      {/* photo band (5:4, 300 × 240 on a full-width card): each photo framed so the whole face shows, centred */}
+      <div aria-hidden className="relative aspect-[5/4] w-full shrink-0 overflow-hidden">
         {src && (
-          <div className="absolute inset-0" style={t.tall?.zoom ? { scale: t.tall.zoom, transformOrigin: focus } : undefined}>
-            <img
-              src={src}
-              alt=""
-              draggable={false}
-              className="size-full origin-top object-cover transition-[scale] duration-[400ms] ease-out group-hover:scale-[1.04]"
-              style={{ objectPosition: focus }}
-            />
-          </div>
+          <img
+            src={src}
+            alt=""
+            draggable={false}
+            className="absolute max-w-none transition-[scale] duration-[400ms] ease-out group-hover:scale-[1.04]"
+            style={
+              t.frame
+                ? { width: `${t.frame.w}%`, height: `${t.frame.h}%`, left: `${t.frame.x}%`, top: `${t.frame.y}%`, transformOrigin: '50% 40%' }
+                : { inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: focus }
+            }
+          />
         )}
         {/* default: a short fade into the light card; hover: a longer fade into navy */}
         <span className={`absolute inset-x-0 bottom-0 h-[27px] bg-gradient-to-b from-[#eff6ff]/0 from-50% to-[#eff6ff] ${offHover}`} />
         <span className={`absolute inset-x-0 bottom-0 h-[88px] bg-gradient-to-b from-[#0b1f3a]/0 to-[#0b1f3a] ${onHover}`} />
       </div>
-      {/* light base under the photo (default state) */}
-      <span aria-hidden className={`pointer-events-none absolute inset-x-0 top-[240px] h-[200px] bg-gradient-to-b from-[#f1f7ff] to-[#eff6ff]/0 to-50% ${offHover}`} />
       <div className="relative flex flex-1 flex-col justify-end gap-2 px-[22px] pb-[18px] pt-3">
-        <figcaption className="flex flex-col gap-1 leading-[1.4]">
+        {/* light base under the photo (default state) */}
+        <span aria-hidden className={`pointer-events-none absolute inset-x-0 top-0 h-[200px] bg-gradient-to-b from-[#f1f7ff] to-[#eff6ff]/0 to-50% ${offHover}`} />
+        <figcaption className="relative flex flex-col gap-1 leading-[1.4]">
           <span className="text-base font-semibold text-[#030b17] transition-colors duration-[400ms] group-hover:text-white group-focus-visible:text-white">{t.name}</span>
           <span className="text-[11px] font-medium uppercase tracking-[0.04em] text-[#030b17]/60 transition-colors duration-[400ms] group-hover:text-[#a1d1fa] group-focus-visible:text-[#a1d1fa]">{tr(t.role)}</span>
         </figcaption>
-        <blockquote className="text-[14px] leading-[1.32] text-[#030b17] transition-colors duration-[400ms] group-hover:text-white group-focus-visible:text-white">
+        <blockquote className="relative text-[14px] leading-[1.32] text-[#030b17] transition-colors duration-[400ms] group-hover:text-white group-focus-visible:text-white">
           “{tr(t.quote)}”
         </blockquote>
       </div>

@@ -103,6 +103,8 @@ export function VideoSection({ src, embedUrl, poster, title = 'Life at Bluehost'
                 {muted ? <path d="m23 9-6 6M17 9l6 6" /> : <path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14" />}
               </svg>
             </button>
+            {/* a dark band along the bottom so the controls read on any frame */}
+            <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/60 to-transparent" />
             {/* progress bar: click or drag to seek, arrow keys skip 5 s */}
             <div className="absolute bottom-4 left-[76px] right-4 flex h-11 items-center gap-3">
               <div
@@ -124,7 +126,7 @@ export function VideoSection({ src, embedUrl, poster, title = 'Life at Bluehost'
                 onPointerCancel={() => (seeking.current = false)}
                 className="group/bar flex h-full flex-1 cursor-pointer touch-none items-center rounded focus-visible:outline-2 focus-visible:outline-white"
               >
-                <span className="relative h-1 w-full overflow-hidden rounded-full bg-white/30 transition-[height] group-hover/bar:h-1.5">
+                <span className="relative h-1.5 w-full overflow-hidden rounded-full bg-white/35 transition-[height] group-hover/bar:h-2">
                   <span ref={fill} className="absolute inset-0 origin-left rounded-full bg-white" style={{ transform: 'scaleX(0)' }} />
                 </span>
               </div>

@@ -21,8 +21,14 @@ export interface Testimonial {
   photo?: string
   /** where the face sits in the photo (CSS object-position), so the photo band frames it */
   focus?: string
-  /** a higher-quality portrait used for the photo band, with its framing */
+  /** a higher-quality portrait used for the photo band instead of `photo` */
   tall?: { src: string; focus: string; zoom?: number }
+  /**
+   * How the photo sits in the card's 5:4 photo band, so the whole face shows, centred and at the
+   * same size on every card: the picture's width and height and its left / top offset, all in %
+   * of the band (worked out from each face's position, found with a face detector).
+   */
+  frame?: { w: number; h: number; x: number; y: number }
 }
 
 const featured: Testimonial[] = [
@@ -49,9 +55,28 @@ const TALL: Record<string, Testimonial['tall']> = {
   'Sara Klosterman': { src: saraTall, focus: '50% 30%' },
 }
 
-const all = [...featured, ...fromCountries]
+// Face framing per photo (Dec 21: "all of them centred and showing the full face")
+const FRAME: Record<string, NonNullable<Testimonial['frame']>> = {
+  'Andrew Jackson': { w: 100.0, h: 125.0, x: 0.0, y: 0 },
+  'Jorge Tristan': { w: 100.0, h: 125.0, x: 0.0, y: -17.25 },
+  'Jose Castellano': { w: 100.0, h: 125.0, x: 0.0, y: -6.87 },
+  'Maaz Mansoor': { w: 104.44, h: 130.55, x: 0.0, y: 0 },
+  'Rakshitha Rai': { w: 136.99, h: 171.23, x: -14.25, y: 0 },
+  'Brittney Baring': { w: 111.11, h: 138.89, x: -4.67, y: -0.28 },
+  'Candice Bethea': { w: 100.0, h: 125.0, x: 0.0, y: 0 },
+  'Chelsey Attia': { w: 100.0, h: 125.0, x: 0.0, y: -3.75 },
+  'Ulises di Toro': { w: 153.33, h: 287.36, x: -9.8, y: -36.21 },
+  'Maria Marcondes': { w: 100.0, h: 166.67, x: 0.0, y: -7.0 },
+  'Sara Klosterman': { w: 104.9, h: 176.68, x: -4.9, y: -11.48 },
+  'Blair Penney': { w: 100.0, h: 125.0, x: 0.0, y: -1.62 },
+  'Douglas Reis': { w: 100.0, h: 125.0, x: 0.0, y: 0 },
+  'Raymond van Bergen': { w: 142.35, h: 177.94, x: -12.63, y: -20.82 },
+  'Rianne Collantes': { w: 100.0, h: 140.62, x: 0.0, y: -28.05 },
+}
+
+const all: Testimonial[] = [...featured, ...fromCountries]
   .filter((t, i, list) => list.findIndex(x => x.name === t.name) === i)
-  .map(t => ({ ...t, ...(FOCUS[t.name] && { focus: FOCUS[t.name] }), ...(TALL[t.name] && { tall: TALL[t.name] }) }))
+  .map(t => ({ ...t, ...(FOCUS[t.name] && { focus: FOCUS[t.name] }), ...(TALL[t.name] && { tall: TALL[t.name] }), ...(FRAME[t.name] && { frame: FRAME[t.name] }) }))
 
 /*
  * Order (Nikki, Dec 17): Nikki's lead-in, then the best pictures, then everyone else, with the
