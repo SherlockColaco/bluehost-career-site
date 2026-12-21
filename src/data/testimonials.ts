@@ -21,10 +21,8 @@ export interface Testimonial {
   photo?: string
   /** where the face sits in the photo (CSS object-position), so the photo band frames it */
   focus?: string
-  /** a full-height portrait: fills the whole card, framed so the face sits above the text */
+  /** a higher-quality portrait used for the photo band, with its framing */
   tall?: { src: string; focus: string; zoom?: number }
-  /** shown as a photo card (photo always visible) instead of a gradient card */
-  photoCard?: boolean
 }
 
 const featured: Testimonial[] = [
@@ -56,10 +54,8 @@ const all = [...featured, ...fromCountries]
   .map(t => ({ ...t, ...(FOCUS[t.name] && { focus: FOCUS[t.name] }), ...(TALL[t.name] && { tall: TALL[t.name] }) }))
 
 /*
- * Order (Nikki, Dec 17): the people with the best pictures first, then everyone else. One rhythm
- * along the whole row: gradient card (photo on hover), photo card, gradient, photo, …
- * After the lead-in, low-quality pictures (or ones the text would cover) take the gradient slots
- * and the sharpest / full-height pictures take the photo slots, otherwise keeping list order.
+ * Order (Nikki, Dec 17): Nikki's lead-in, then the best pictures, then everyone else, with the
+ * lower-quality pictures last. Every card shows its photo in a band at the top (Dec 21 design).
  */
 const LEAD = ['Andrew Jackson', 'Chelsey Attia', 'Candice Bethea', 'Douglas Reis', 'Jose Castellano', 'Rakshitha Rai']
 const LOW_QUALITY = ['Jorge Tristan', 'Raymond van Bergen', 'Maaz Mansoor', 'Blair Penney', 'Brittney Baring']
@@ -71,12 +67,5 @@ const isLow = (t: Testimonial) => !t.photo || LOW_QUALITY.some(n => n.toLowerCas
 const best = BEST.map(n => others.find(t => t.name === n)).filter((t): t is Testimonial => !!t)
 const low = others.filter(t => isLow(t) && !best.includes(t))
 const mid = others.filter(t => !best.includes(t) && !low.includes(t))
-const photoQueue = [...best, ...mid]
-const gradientQueue = [...low]
 
-const ordered: Testimonial[] = [...lead]
-while (photoQueue.length || gradientQueue.length) {
-  const photoSlot = ordered.length % 2 === 1
-  ordered.push((photoSlot ? photoQueue.shift() ?? gradientQueue.shift() : gradientQueue.shift() ?? photoQueue.shift())!)
-}
-export const testimonials: Testimonial[] = ordered.map((t, i) => ({ ...t, photoCard: i % 2 === 1 }))
+export const testimonials: Testimonial[] = [...lead, ...best, ...mid, ...low]

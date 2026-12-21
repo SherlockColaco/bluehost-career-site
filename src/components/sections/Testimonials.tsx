@@ -33,20 +33,11 @@ export function ReviewCard({ quote, name, role, photo }: Testimonial) {
   )
 }
 
-/** Blob colours for gradient cards (overridable per card). */
-const BLOBS: [string, string][] = [
-  ['#5d9bff', '#9fe0ff'],
-  ['#7fd3ff', '#3f8bf0'],
-  ['#8ab8ff', '#b7f0ff'],
-]
-
 /*
- * "For Dev Team – Testimonials": cards alternate gradient – photo – gradient – photo.
- * Every card keeps its text in the lower part and the person's photo in a band at the top, so
- * the name and quote never sit over a face (Maria, Dec 16). Full-height portraits fill the whole
- * card instead, face at the top and the text on a dark fade over the body (Dec 17). Photo cards: the photo band on navy,
- * subtle zoom on hover. Gradient cards: the Bluehost gradient blob behind dark text; on hover the
- * card turns navy, the photo band crossfades in (400 ms ease-out) and the text turns white.
+ * Testimonial card (Maryna's Figma, Dec 21 – "Testimonial card / photo light"): one style for
+ * everyone. The photo sits in a band at the top so the text never covers a face; below it the
+ * name, role and quote on white with a soft blue glow at the bottom. On hover the card turns
+ * navy, the glow fades, the photo fades into the navy and the text turns white (400 ms ease-out).
  */
 const StoryCard = memo(function StoryCard({ t, index, shown }: { t: Testimonial; index: number; shown: boolean }) {
   const tr = useT()
@@ -61,93 +52,60 @@ const StoryCard = memo(function StoryCard({ t, index, shown }: { t: Testimonial;
   const untilt = (e: React.PointerEvent<HTMLElement>) => {
     e.currentTarget.style.transform = ''
   }
-  const photoCard = (t.photoCard ?? index % 2 === 1) && !!(t.photo || t.tall)
-  const [c1, c2] = BLOBS[index % BLOBS.length]
-  const reveal = photoCard ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100'
+  const src = t.tall?.src ?? t.photo
+  const focus = t.tall?.focus ?? t.focus ?? '50% 0%'
+  const fade = 'transition-opacity duration-[400ms] ease-out'
+  const onHover = `opacity-0 ${fade} group-hover:opacity-100 group-focus-visible:opacity-100`
+  const offHover = `${fade} group-hover:opacity-0 group-focus-visible:opacity-0`
   return (
     <figure
       data-card
       tabIndex={0}
       onPointerMove={tilt}
       onPointerLeave={untilt}
-      className="group relative flex min-h-[560px] w-[min(85vw,300px)] shrink-0 flex-col overflow-hidden rounded-[14px] border border-bh-light-200 bg-white p-6 outline-none [transition:translate_900ms_cubic-bezier(0.22,1,0.36,1),rotate_900ms_cubic-bezier(0.22,1,0.36,1),opacity_600ms_ease,transform_300ms_ease-out,box-shadow_300ms_ease-out] hover:shadow-[0_24px_48px_rgba(0,42,102,0.22)] focus-visible:ring-2 focus-visible:ring-bh-blue motion-reduce:!translate-none motion-reduce:!rotate-none motion-reduce:!opacity-100 md:w-[300px]"
+      className="group relative flex h-full min-h-[440px] w-[min(85vw,300px)] shrink-0 flex-col overflow-hidden rounded-[16px] border border-[#d6e6fa] bg-white outline-none [transition:translate_900ms_cubic-bezier(0.22,1,0.36,1),rotate_900ms_cubic-bezier(0.22,1,0.36,1),opacity_600ms_ease,transform_300ms_ease-out,box-shadow_300ms_ease-out,background-color_400ms_ease-out] hover:bg-[#0b1f3a] hover:shadow-[0_24px_48px_rgba(0,42,102,0.22)] focus-visible:bg-[#0b1f3a] focus-visible:ring-2 focus-visible:ring-bh-blue motion-reduce:!translate-none motion-reduce:!rotate-none motion-reduce:!opacity-100 md:w-[300px]"
       style={{
         // entrance: cards rise in one after another as the section scrolls into view
         translate: shown ? '0 0' : '0 90px',
         rotate: shown ? '0deg' : `${index % 2 ? -3 : 3}deg`,
         opacity: shown ? 1 : 0,
-        transitionDelay: shown ? `${Math.min(index, 6) * 90}ms, ${Math.min(index, 6) * 90}ms, ${Math.min(index, 6) * 90}ms, 0ms, 0ms` : '0ms',
+        transitionDelay: shown ? `${Math.min(index, 6) * 90}ms, ${Math.min(index, 6) * 90}ms, ${Math.min(index, 6) * 90}ms, 0ms, 0ms, 0ms` : '0ms',
       }}
     >
-      {/* navy card with the photo band at the top: always on photo cards, on hover on gradient cards */}
-      <div className={`absolute inset-0 bg-[#011838] transition-opacity duration-[400ms] ease-out ${reveal}`}>
-        {t.tall ? (
-          // full-height portrait: fills the card, face at the top, text on a dark fade below
-          <>
-            <div className="absolute inset-0" style={{ scale: t.tall.zoom ?? 1, transformOrigin: t.tall.focus }}>
-              <img
-                src={t.tall.src}
-                alt=""
-                draggable={false}
-                className={`size-full origin-top object-cover transition-[scale] duration-[400ms] ease-out ${photoCard ? 'group-hover:scale-[1.04]' : ''}`}
-                style={{ objectPosition: t.tall.focus }}
-              />
-            </div>
-            <span className="absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-[#011838]/90 via-[#011838]/55 to-transparent" />
-            <span className="absolute inset-x-0 bottom-0 h-[55%] bg-gradient-to-b from-transparent via-[#011838]/75 via-40% to-[#011838]" />
-          </>
-        ) : t.photo && (
-          <div className="absolute inset-x-0 top-0 aspect-square overflow-hidden">
+      {/* soft blue glow at the bottom (default state only) */}
+      <span
+        aria-hidden
+        className={`pointer-events-none absolute -inset-x-[20%] top-[45%] -bottom-[23%] rounded-[50%] blur-[35px] ${offHover}`}
+        style={{ background: 'linear-gradient(90deg, #dbebfb, #b2d0fa 50%, #95b4ec)' }}
+      />
+      {/* photo band */}
+      <div aria-hidden className="relative h-[240px] shrink-0 overflow-hidden">
+        {src && (
+          <div className="absolute inset-0" style={t.tall?.zoom ? { scale: t.tall.zoom, transformOrigin: focus } : undefined}>
             <img
-              src={t.photo}
+              src={src}
               alt=""
               draggable={false}
-              className={`size-full origin-top object-cover transition-[scale] duration-[400ms] ease-out ${photoCard ? 'group-hover:scale-[1.04]' : ''}`}
-              style={{ objectPosition: t.focus ?? '50% 0%' }}
+              className="size-full origin-top object-cover transition-[scale] duration-[400ms] ease-out group-hover:scale-[1.04]"
+              style={{ objectPosition: focus }}
             />
-            <span className="absolute inset-x-0 bottom-0 h-5 bg-gradient-to-b from-transparent to-[#011838]" />
           </div>
         )}
+        {/* default: a short fade into the light card; hover: a longer fade into navy */}
+        <span className={`absolute inset-x-0 bottom-0 h-[27px] bg-gradient-to-b from-[#eff6ff]/0 from-50% to-[#eff6ff] ${offHover}`} />
+        <span className={`absolute inset-x-0 bottom-0 h-[88px] bg-gradient-to-b from-[#0b1f3a]/0 to-[#0b1f3a] ${onHover}`} />
       </div>
-      {!photoCard && (
-        <div aria-hidden className="pointer-events-none absolute inset-0 transition-opacity duration-[400ms] ease-out group-hover:opacity-0 group-focus-visible:opacity-0">
-          <span className="absolute -left-[30%] top-[38%] h-[70%] w-[120%] rounded-full opacity-95 blur-[44px]" style={{ background: `radial-gradient(closest-side, ${c1}, transparent)` }} />
-          <span className="absolute -right-[25%] -top-[20%] h-[50%] w-[90%] rounded-full opacity-75 blur-[36px]" style={{ background: `radial-gradient(closest-side, ${c2}, transparent)` }} />
-        </div>
-      )}
-      {(() => {
-        const caption = (
-          <figcaption className={`relative flex flex-col gap-1 transition-colors duration-[400ms] ${photoCard ? 'text-white' : 'text-bh-blue-1100 group-hover:text-white group-focus-visible:text-white'}`}>
-            <span className="text-[15px] font-semibold leading-[1.3]">{t.name}</span>
-            <span className={`text-[10.5px] font-medium uppercase leading-[1.35] tracking-[0.6px] ${photoCard ? 'text-white/80' : 'text-night-sky group-hover:text-white/80 group-focus-visible:text-white/80'}`}>{tr(t.role)}</span>
-          </figcaption>
-        )
-        const quote = (
-          <blockquote className={`relative text-[14px] leading-[1.45] tracking-[-0.14px] transition-colors duration-[400ms] ${photoCard ? 'text-white' : 'text-bh-blue-1100 group-hover:text-white group-focus-visible:text-white'}`}>
-            “{tr(t.quote)}”
-          </blockquote>
-        )
-        // Figma (full-height portraits): name and role at the top, the face in the middle, the
-        // quote at the bottom
-        if (t.tall)
-          return (
-            <>
-              {caption}
-              <span aria-hidden className="min-h-[200px] flex-1" />
-              {quote}
-            </>
-          )
-        return (
-          <>
-            {/* keeps the text below the photo band */}
-            <span aria-hidden className="mb-6 aspect-square w-full shrink-0" />
-            <div className="relative mt-auto flex flex-col gap-3">
-              {caption}
-              {quote}
-            </div>
-          </>
-        )
-      })()}
+      {/* light base under the photo (default state) */}
+      <span aria-hidden className={`pointer-events-none absolute inset-x-0 top-[240px] h-[200px] bg-gradient-to-b from-[#f1f7ff] to-[#eff6ff]/0 to-50% ${offHover}`} />
+      <div className="relative flex flex-1 flex-col justify-end gap-2 px-[22px] pb-[18px] pt-3">
+        <figcaption className="flex flex-col gap-1 leading-[1.4]">
+          <span className="text-base font-semibold text-[#030b17] transition-colors duration-[400ms] group-hover:text-white group-focus-visible:text-white">{t.name}</span>
+          <span className="text-[11px] font-medium uppercase tracking-[0.04em] text-[#030b17]/60 transition-colors duration-[400ms] group-hover:text-[#a1d1fa] group-focus-visible:text-[#a1d1fa]">{tr(t.role)}</span>
+        </figcaption>
+        <blockquote className="text-[14px] leading-[1.32] text-[#030b17] transition-colors duration-[400ms] group-hover:text-white group-focus-visible:text-white">
+          “{tr(t.quote)}”
+        </blockquote>
+      </div>
     </figure>
   )
 })
@@ -311,7 +269,7 @@ export function Testimonials({ title, eyebrow = 'Our People', items = testimonia
           className="no-scrollbar flex cursor-grab snap-x snap-mandatory gap-[22px] overflow-x-auto overscroll-x-contain px-[clamp(16px,3vw,48px)] pb-12 pt-8 [scroll-padding-inline:clamp(16px,3vw,48px)] active:cursor-grabbing [&_img]:pointer-events-none"
         >
           {items.map((t, i) => (
-            <div key={t.name} className="shrink-0 snap-start">
+            <div key={t.name} className="flex shrink-0 snap-start">
               <StoryCard t={t} index={i} shown={shown} />
             </div>
           ))}
