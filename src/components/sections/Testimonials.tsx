@@ -88,7 +88,9 @@ const StoryCard = memo(function StoryCard({ t, index, shown }: { t: Testimonial;
             className="absolute max-w-none transition-[scale] duration-[400ms] ease-out group-hover:scale-[1.04]"
             style={
               t.frame
-                ? { width: `${t.frame.w}%`, height: `${t.frame.h}%`, left: `${t.frame.x}%`, top: `${t.frame.y}%`, transformOrigin: '50% 40%' }
+                ? // inline max-width / max-height: some browsers (Safari) kept the stylesheet's
+                  // img { max-width: 100% }, which squeezed the zoomed-in photos sideways
+                  { width: `${t.frame.w}%`, height: `${t.frame.h}%`, maxWidth: 'none', maxHeight: 'none', left: `${t.frame.x}%`, top: `${t.frame.y}%`, transformOrigin: '50% 40%' }
                 : { inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: focus }
             }
           />
