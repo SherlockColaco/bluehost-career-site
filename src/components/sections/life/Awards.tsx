@@ -80,6 +80,7 @@ const stats: [string, string][] = [
   ['24', 'awards and honors across our people, service and products'],
   ['10', 'Top Workplace awards in 2026'],
   ['4', 'Stevie® Awards for customer service and eCommerce'],
+  ['7', 'awards for products that help businesses grow'],
   ['3', 'Comparably Awards in 2026 for our CEO, culture and compensation'],
 ]
 
@@ -223,16 +224,17 @@ export function Awards({ id }: { id?: string }) {
   const section = useRef<HTMLElement>(null)
   const pinned = useRef<HTMLDivElement>(null)
   const intro = (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 [@media(max-height:820px)]:gap-4">
       <p className="eyebrow">Recognition</p>
       <h2 className="h-section">
         Recognized for <span className="text-bh-blue">our people and our work</span>
       </h2>
       <p className="text-base leading-[1.4]">Every award reflects what our teams build together, for our customers and for each other.</p>
-      <ul className="mt-4 flex flex-col gap-3">
+      {/* five stats: tighter on short screens (e.g. 1366 × 768) so the whole list stays in view */}
+      <ul className="mt-4 flex flex-col gap-3 [@media(max-height:820px)]:mt-1 [@media(max-height:820px)]:gap-2">
         {stats.map(([n, l]) => (
-          <li key={l} className="flex items-center gap-6 rounded-xl bg-white/70 px-6 py-4">
-            <span className="w-12 text-[38px] font-semibold leading-none text-bh-blue">{n}</span>
+          <li key={l} className="flex items-center gap-5 rounded-xl bg-white/70 px-6 py-4 [@media(max-height:820px)]:py-2.5">
+            <span className="w-14 shrink-0 text-[38px] font-semibold leading-none text-bh-blue [@media(max-height:820px)]:text-[32px]">{n}</span>
             <span className="text-sm leading-[1.4]">{l}</span>
           </li>
         ))}

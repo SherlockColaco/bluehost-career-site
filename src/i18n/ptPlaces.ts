@@ -3,8 +3,8 @@ export const ptPlaces: Record<string, string> = {
   // Our teams
   'Find where': 'Encontre onde',
   'you belong.': 'você se encaixa.',
-  'Ten teams. One mission. Countless ways to make a lasting impact on millions of people around the world.':
-    'Dez times. Uma missão. Inúmeras formas de causar um impacto duradouro em milhões de pessoas ao redor do mundo.',
+  'Eleven teams. One mission. Countless ways to make a lasting impact on millions of people around the world.':
+    'Onze times. Uma missão. Inúmeras formas de causar um impacto duradouro em milhões de pessoas ao redor do mundo.',
   Countries: 'Países',
   'Join a team': 'Junte-se a um time',
   'There is a place': 'Há um lugar',

@@ -183,8 +183,8 @@ export const ptLife: Record<string, string> = {
   'As one team': 'Como um só time',
   'You join a global community of colleagues across 16 countries and 33 employee-led affinity groups. New hires are welcomed by teams that love helping each other, and many of our people build friendships and mentorships that last for years.':
     'Você faz parte de uma comunidade global de colegas em 16 países e 33 grupos de afinidade liderados por colaboradores. Quem chega é acolhido por times que adoram ajudar uns aos outros, e muitas das nossas pessoas constroem amizades e mentorias que duram anos.',
-  'Through Bluehost, HostGator, Yoast, and YITH, you help business builders build anything, host anything, and run their business with AI-powered tools, reliable hosting, and real human support. We focus on execution, test early, and learn from what our customers tell us.':
-    'Com Bluehost, HostGator, Yoast e YITH, você ajuda empreendedores a criar qualquer coisa, hospedar qualquer coisa e administrar seus negócios com ferramentas de IA, hospedagem confiável e suporte humano de verdade. Focamos na execução, testamos cedo e aprendemos com o que nossos clientes nos dizem.',
+  'Through Bluehost, HostGator, Yoast, and YITH, you help customers build anything, host anything, and run their business with AI-powered tools, reliable hosting, and real human support. We focus on execution, test early, and learn from what our customers tell us.':
+    'Com Bluehost, HostGator, Yoast e YITH, você ajuda clientes a criar qualquer coisa, hospedar qualquer coisa e administrar seus negócios com ferramentas de IA, hospedagem confiável e suporte humano de verdade. Focamos na execução, testamos cedo e aprendemos com o que nossos clientes nos dizem.',
   'You have access to learning programs, education support in many countries, and real opportunities to move into new roles and teams. You are encouraged to test the limits of AI and grow your skills along the way.':
     'Você tem acesso a programas de aprendizagem, apoio educacional em vários países e oportunidades reais de assumir novas funções e mudar de time. Você é incentivado a testar os limites da IA e desenvolver suas habilidades pelo caminho.',
   'You are trusted with ownership from day one. Ideas are heard and acted on, trial and error is part of how we learn, and you are invited to be the brand, sharing the work you are proud of.':
@@ -294,6 +294,7 @@ export const ptLife: Record<string, string> = {
   'awards and honors across our people, service and products': 'prêmios e homenagens para nossas pessoas, nosso atendimento e nossos produtos',
   'Top Workplace awards in 2026': 'prêmios Top Workplace em 2026',
   'Stevie® Awards for customer service and eCommerce': 'Stevie® Awards em atendimento ao cliente e eCommerce',
+  'awards for products that help businesses grow': 'prêmios para produtos que ajudam negócios a crescer',
   'A workplace people are proud of': 'Um lugar de trabalho que dá orgulho',
   'Rated highly by our own people': 'Muito bem avaliada pelas nossas próprias pessoas',
   'Comparably Awards in 2026 for our CEO, culture and compensation': 'Comparably Awards em 2026 para nosso CEO, cultura e remuneração',

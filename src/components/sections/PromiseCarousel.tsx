@@ -9,7 +9,7 @@ import { useScrollStackEnabled } from '../../hooks/useScrollStackEnabled'
 
 const pillars = [
   { title: 'Belong', image: belong, body: 'You join a global community of colleagues across 16 countries and 33 employee-led affinity groups. New hires are welcomed by teams that love helping each other, and many of our people build friendships and mentorships that last for years.' },
-  { title: 'Build', image: build, body: 'Through Bluehost, HostGator, Yoast, and YITH, you help business builders build anything, host anything, and run their business with AI-powered tools, reliable hosting, and real human support. We focus on execution, test early, and learn from what our customers tell us.' },
+  { title: 'Build', image: build, body: 'Through Bluehost, HostGator, Yoast, and YITH, you help customers build anything, host anything, and run their business with AI-powered tools, reliable hosting, and real human support. We focus on execution, test early, and learn from what our customers tell us.' },
   { title: 'Grow', image: grow, body: 'You have access to learning programs, education support in many countries, and real opportunities to move into new roles and teams. You are encouraged to test the limits of AI and grow your skills along the way.' },
   { title: 'Shine', image: shine, body: 'You are trusted with ownership from day one. Ideas are heard and acted on, trial and error is part of how we learn, and you are invited to be the brand, sharing the work you are proud of.' },
   { title: 'As one team', image: oneTeam, body: "We break down silos between functions and countries, share what we learn, and win together. Our success is measured by our customers' growth and by how helpful we are, to them and to each other." },

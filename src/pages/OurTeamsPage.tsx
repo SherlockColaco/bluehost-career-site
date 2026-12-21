@@ -11,7 +11,7 @@ import { Button } from '../components/ui/Button'
 import { getTeam, teams } from '../data/teams'
 
 const stats = [
-  ['10', 'Teams'],
+  ['11', 'Teams'],
   ['1112', 'Employees'],
   ['16', 'Countries'],
   ['33', 'Affinity groups'],
@@ -40,7 +40,7 @@ export default function OurTeamsPage() {
                   you belong.
                 </span>
               </h1>
-              <p className="max-w-[560px] text-base leading-[1.4]">Ten teams. One mission. Countless ways to make a lasting impact on millions of people around the world.</p>
+              <p className="max-w-[560px] text-base leading-[1.4]">Eleven teams. One mission. Countless ways to make a lasting impact on millions of people around the world.</p>
             </div>
             <Button to="/jobs" variant="white" className="self-start">View open roles</Button>
             <ul className="mt-2 flex flex-wrap gap-[33px]">

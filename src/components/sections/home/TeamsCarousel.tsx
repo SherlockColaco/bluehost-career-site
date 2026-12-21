@@ -180,7 +180,7 @@ export function TeamsCarousel() {
             {t('Find the team')} <span className="text-bh-blue">{t('where you belong')}</span>
           </>
         }
-        body={t('Ten teams across our brands share one purpose: helping every small business succeed online. Explore what each team does and where your skills can make a difference.')}
+        body={t('Eleven teams across our brands share one purpose: helping every small business succeed online. Explore what each team does and where your skills can make a difference.')}
       />
 
       <div

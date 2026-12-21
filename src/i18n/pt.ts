@@ -129,8 +129,8 @@ const core: Record<string, string> = {
   'Our teams': 'Nossos times',
   'Find the team': 'Encontre o time',
   'where you belong': 'onde você pertence',
-  'Ten teams across our brands share one purpose: helping every small business succeed online. Explore what each team does and where your skills can make a difference.':
-    'Dez times em todas as nossas marcas compartilham um propósito: ajudar cada pequeno negócio a ter sucesso online. Descubra o que cada time faz e onde suas habilidades podem fazer a diferença.',
+  'Eleven teams across our brands share one purpose: helping every small business succeed online. Explore what each team does and where your skills can make a difference.':
+    'Onze times em todas as nossas marcas compartilham um propósito: ajudar cada pequeno negócio a ter sucesso online. Descubra o que cada time faz e onde suas habilidades podem fazer a diferença.',
   'Discover the team': 'Conheça o time',
   Show: 'Mostrar',
   'Previous team': 'Time anterior',
