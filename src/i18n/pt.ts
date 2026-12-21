@@ -50,7 +50,7 @@ const core: Record<string, string> = {
   'Where a promise becomes proof': 'Onde a promessa vira prova',
   'Shaping the culture, programs, and experiences that make Bluehost a great place to grow.':
     'Moldando a cultura, os programas e as experiências que fazem da Bluehost um ótimo lugar para crescer.',
-  'Where trust is put in writing': 'Onde a confiança é colocada no papel',
+  'Legal that moves at the speed of business': 'Um jurídico que acompanha a velocidade do negócio',
   'The voice that gets small businesses to believe': 'A voz que faz os pequenos negócios acreditarem',
   'Shaping product vision and roadmaps to deliver real value to millions of small businesses around the world.':
     'Moldando a visão e os roadmaps de produto para entregar valor real a milhões de pequenos negócios no mundo todo.',

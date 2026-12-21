@@ -14,7 +14,7 @@ import facilities from '../../assets/img/nav/teams/facilities.webp'
 import finance from '../../assets/img/nav/teams/finance.webp'
 import fulfillment from '../../assets/img/nav/teams/fulfillment.webp'
 import humanResources from '../../assets/img/nav/teams/human-resources.webp'
-import legal from '../../assets/img/nav/teams/legal.jpg'
+import legal from '../../assets/img/nav/teams/legal.webp'
 import marketing from '../../assets/img/nav/teams/marketing.webp'
 import product from '../../assets/img/nav/teams/product.webp'
 import sales from '../../assets/img/nav/teams/sales.webp'
@@ -35,7 +35,7 @@ export interface NavCard {
   gradient?: string
 }
 
-/** "Our team" mega-menu (order matches Figma, Maria's navbar update, Dec 2026). */
+/** "Our team" mega-menu (order matches Figma, Maria's navbar update, Dec 2026). Photos: real Bluehost people, exported from Maryna's "Nav Our team" frame (Dec 21). */
 export const teamNav: NavCard[] = [
   { label: 'Customer Service', to: '/our-teams/customer-service', image: customerService, gradient: 'linear-gradient(127.6deg, #196cdf 0%, #0e3b79 50%, #27d0d6 100%)' },
   { label: 'Executive', to: '/our-teams/executive', image: executive, gradient: 'linear-gradient(127.6deg, #6496ec 0%, #196cdf 100%)' },

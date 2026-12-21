@@ -39,9 +39,7 @@ import ukRemote from '../assets/img/offices/uk-remote.jpg'
 import wijchen from '../assets/img/offices/wijchen.jpg'
 import blairPenney from '../assets/img/people/blair-penney.jpg'
 import douglasReis from '../assets/img/people/douglas-reis.jpg'
-import judith from '../assets/img/people/judith-terbeek-arts.jpg'
 import mariaMarcondes from '../assets/img/people/maria-marcondes.jpg'
-import nikhilSharma from '../assets/img/people/nikhil-sharma.jpg'
 import saraKlosterman from '../assets/img/people/sara-klosterman.jpg'
 import ulises from '../assets/img/people/ulises-di-toro.jpg'
 import jorgeTristan from '../assets/img/people/jorge-tristan.png'
@@ -85,7 +83,8 @@ export interface Country {
   offices: Office[]
   quotes: Quote[]
   /** Head-count shown on the globe card. CONTENT: Figma only has placeholder numbers — confirm with the People team. */
-  employees?: number
+  /** static headcount from People (CPO, Dec 2026), e.g. '270+' */
+  employees?: string
   /** [lat, lon] the globe rotates to when the country is selected. */
   center: [number, number]
   /** globe label when it should differ from the name (e.g. Spain's dot is on Tenerife) */
@@ -95,6 +94,7 @@ export interface Country {
 const countryList: Country[] = [
   {
     slug: 'united-states',
+    employees: '265+',
     name: 'United States',
     flag: flagUs,
     tile: tileUs,
@@ -116,11 +116,11 @@ const countryList: Country[] = [
         photo: saraKlosterman,
       },
     ],
-    employees: 267,
     center: [36, -95],
   },
   {
     slug: 'argentina',
+    employees: '10+',
     name: 'Argentina',
     flag: flagArgentina,
     tile: tileArgentina,
@@ -147,11 +147,11 @@ const countryList: Country[] = [
         photo: jorgeTristan,
       },
     ],
-    employees: 12,
     center: [-34.6, -58.38],
   },
   {
     slug: 'brazil',
+    employees: '270+',
     name: 'Brazil',
     flag: flagBrazil,
     tile: tileBrazil,
@@ -182,6 +182,7 @@ const countryList: Country[] = [
   },
   {
     slug: 'canada',
+    employees: '10+',
     name: 'Canada',
     flag: flagCanada,
     tile: tileCanada,
@@ -209,6 +210,7 @@ const countryList: Country[] = [
   },
   {
     slug: 'india',
+    employees: '100+',
     name: 'India',
     flag: flagIndia,
     tile: tileIndia,
@@ -226,12 +228,6 @@ const countryList: Country[] = [
     ],
     quotes: [
       {
-        text: "What makes this journey special is a culture that celebrates wins together, trusts people with responsibility, and always has each other's back. I'm most proud of seeing how this culture helps people step up, take ownership, and succeed together as a team.",
-        name: 'Nikhil Sharma',
-        role: 'Associate Manager, Sales | India',
-        photo: nikhilSharma,
-      },
-      {
         text: "Favorite part of my job? Hands down, it's the people. I get to work with teams not just in India but across the globe. People from different cultural backgrounds bring fresh perspectives and little learning moments every day.",
         name: 'Rakshitha Rai',
         role: 'Content Marketing | India',
@@ -242,6 +238,7 @@ const countryList: Country[] = [
   },
   {
     slug: 'netherlands',
+    employees: '35+',
     name: 'Netherlands',
     flag: flagNetherlands,
     tile: tileNetherlands,
@@ -253,13 +250,7 @@ const countryList: Country[] = [
     offices: [{ label: 'office', city: 'Wijchen', image: wijchen, coords: [51.81, 5.73] }],
     quotes: [
       {
-        text: "I've been working at Yoast for eleven years now, and I've always been able to ask for support and discuss my ambitions. I've had many opportunities to grow and challenge myself, and I still do. That's what Yoast stands for: we support people in their growth.",
-        name: 'Judith Terbeek-Arts',
-        role: 'Management Assistant | Netherlands',
-        photo: judith,
-      },
-      {
-        text: 'I feel lucky to work with such a motivated and talented team. Every day brings new challenges, but also a lot of fun. Collaboration is at the heart of our success, and this teamwork makes Yoast a great place to grow and make a difference.',
+        text: 'I feel lucky to work with such a motivated and talented team. Every day brings new challenges, but also a lot of fun. Collaboration is at the heart of our success.',
         name: 'Raymond van Bergen',
         role: 'Customer Support Manager | Netherlands',
         photo: raymondVanBergen,
@@ -269,6 +260,7 @@ const countryList: Country[] = [
   },
   {
     slug: 'philippines',
+    employees: '310+',
     name: 'Philippines',
     flag: flagPhilippines,
     tile: tilePhilippines,
@@ -292,11 +284,11 @@ const countryList: Country[] = [
         photo: rianneCollantes,
       },
     ],
-    employees: 308,
     center: [12, 122],
   },
   {
     slug: 'united-kingdom',
+    employees: '5+',
     name: 'United Kingdom',
     flag: flagUk,
     tile: tileUk,
@@ -312,6 +304,7 @@ const countryList: Country[] = [
   },
   {
     slug: 'italy',
+    employees: '10+',
     name: 'Italy',
     flag: flagItaly,
     tile: tileItaly,
@@ -330,6 +323,7 @@ const countryList: Country[] = [
   },
   {
     slug: 'spain',
+    employees: '5+',
     name: 'Spain',
     flag: flagSpain,
     tile: tileSpain,

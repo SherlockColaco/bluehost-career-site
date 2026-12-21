@@ -37,7 +37,7 @@ export const teams: Team[] = [
     headline: 'The human voice behind trust',
     tagline: 'The human voice behind trust',
     description:
-      'Every call, chat, and email is a chance to prove what we say and what we do are the same thing. Our team turns stressful moments, a lapsed domain, a site that won’t load, into problems solved, blending fast AI-powered support with the human judgment and empathy that no algorithm can replace. We are often the only Bluehost employee a customer ever talks to, so we treat every conversation like it’s building, or breaking, trust for the whole company.',
+      'Every call, chat, and email is a chance to prove what we say and what we do are the same thing. Our team turns stressful moments, a lapsed domain, a site that won’t load, into problems solved, blending fast AI-powered support with the human judgment and empathy that no algorithm can replace. We are often the only Bluehost employee a customer ever talks to, so we treat every conversation like it’s building trust for the whole company.',
     ctaLabel: 'View support roles',
     buildAreas: [
       ['Technical Support', 'Live Chat & Phone Support', 'Customer Success'],
@@ -125,8 +125,8 @@ export const teams: Team[] = [
     slug: 'legal',
     name: 'Legal',
     tabLabel: 'Legal',
-    headline: 'Where trust is put in writing',
-    tagline: 'Where trust is put in writing',
+    headline: 'Legal that moves at the speed of business',
+    tagline: 'Legal that moves at the speed of business',
     description:
       "Trust is what we sell, and we help protect it. From contracts and privacy to intellectual property and compliance, our team makes sure Bluehost can move fast and still do right by every customer, partner, and teammate, in every market we serve. We're business partners first: turning complexity into clear guidance and working side by side with the business ideas to launch with confidence, not hesitation.",
     ctaLabel: 'View legal roles',

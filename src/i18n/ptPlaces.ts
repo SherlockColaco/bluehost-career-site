@@ -35,8 +35,8 @@ export const ptPlaces: Record<string, string> = {
   'Show Customer Service': 'Mostrar Atendimento ao Cliente',
 
   // Customer Service
-  'Every call, chat, and email is a chance to prove what we say and what we do are the same thing. Our team turns stressful moments, a lapsed domain, a site that won’t load, into problems solved, blending fast AI-powered support with the human judgment and empathy that no algorithm can replace. We are often the only Bluehost employee a customer ever talks to, so we treat every conversation like it’s building, or breaking, trust for the whole company.':
-    'Cada ligação, chat e e-mail é uma chance de provar que o que dizemos e o que fazemos são a mesma coisa. Nosso time transforma momentos de estresse, um domínio expirado, um site que não carrega, em problemas resolvidos, unindo um suporte rápido com IA ao julgamento humano e à empatia que nenhum algoritmo substitui. Muitas vezes somos a única pessoa da Bluehost com quem o cliente fala, por isso tratamos cada conversa como algo que constrói, ou quebra, a confiança em toda a empresa.',
+  'Every call, chat, and email is a chance to prove what we say and what we do are the same thing. Our team turns stressful moments, a lapsed domain, a site that won’t load, into problems solved, blending fast AI-powered support with the human judgment and empathy that no algorithm can replace. We are often the only Bluehost employee a customer ever talks to, so we treat every conversation like it’s building trust for the whole company.':
+    'Cada ligação, chat e e-mail é uma chance de provar que o que dizemos e o que fazemos são a mesma coisa. Nosso time transforma momentos de estresse, um domínio expirado, um site que não carrega, em problemas resolvidos, unindo um suporte rápido com IA ao julgamento humano e à empatia que nenhum algoritmo substitui. Muitas vezes somos a única pessoa da Bluehost com quem o cliente fala, por isso tratamos cada conversa como algo que constrói a confiança em toda a empresa.',
   'View support roles': 'Ver vagas de suporte',
   'Technical Support': 'Suporte técnico',
   'Live Chat & Phone Support': 'Suporte por chat e telefone',

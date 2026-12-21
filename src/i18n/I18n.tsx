@@ -51,7 +51,7 @@ const I18nContext = createContext<I18nValue>({ lang: 'en', setLang: () => undefi
 /** Exact match first; then "<number> rest" via a "{n} rest" entry (e.g. "15 open roles"). */
 function lookup(en: string): string | undefined {
   if (pt[en] !== undefined) return pt[en]
-  const m = /^([\d.,]+|—)\s(.+)$/.exec(en)
+  const m = /^([\d.,]+\+?|—)\s(.+)$/.exec(en)
   const tpl = m && pt[`{n} ${m[2]}`]
   return tpl ? tpl.replace('{n}', m[1]) : undefined
 }

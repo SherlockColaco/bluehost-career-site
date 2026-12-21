@@ -62,7 +62,7 @@ const all = [...featured, ...fromCountries]
  * and the sharpest / full-height pictures take the photo slots, otherwise keeping list order.
  */
 const LEAD = ['Andrew Jackson', 'Chelsey Attia', 'Candice Bethea', 'Douglas Reis', 'Jose Castellano', 'Rakshitha Rai']
-const LOW_QUALITY = ['Jorge Tristan', 'Raymond van Bergen', 'Maaz Mansoor', 'Blair Penney', 'Brittney Baring', 'Nikhil Sharma', 'Judith Terbeek-Arts']
+const LOW_QUALITY = ['Jorge Tristan', 'Raymond van Bergen', 'Maaz Mansoor', 'Blair Penney', 'Brittney Baring']
 const BEST = ['Ulises di Toro', 'Maria Marcondes', 'Sara Klosterman', 'Rianne Collantes']
 
 const lead = LEAD.map(n => all.find(t => t.name === n)).filter((t): t is Testimonial => !!t)
