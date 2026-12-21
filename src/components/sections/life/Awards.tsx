@@ -3,6 +3,7 @@ import headset from '../../../assets/img/awards/headset.svg'
 import medalBlue from '../../../assets/img/awards/medal-blue.svg'
 import medalBronze from '../../../assets/img/awards/medal-bronze.svg'
 import medalSilver from '../../../assets/img/awards/medal-silver.svg'
+import trophy from '../../../assets/img/awards/trophy.svg'
 import trend from '../../../assets/img/awards/trend.svg'
 import users from '../../../assets/img/awards/users.svg'
 import { useScrollStackEnabled } from '../../../hooks/useScrollStackEnabled'
@@ -63,12 +64,23 @@ const groups: AwardGroup[] = [
       { name: 'U.S. News 360 Reviews', detail: 'Best Web Hosting Services of 2022', year: '2022' },
     ],
   },
+  {
+    // Maryna's Figma, Dec 21: Comparably awards voted by our own people
+    title: 'Rated highly by our own people',
+    icon: trophy,
+    awards: [
+      { name: 'Comparably Awards', detail: 'Best CEO: Sachin Puri', year: '2026' },
+      { name: 'Comparably Awards', detail: 'Best Company Culture', year: '2026' },
+      { name: 'Comparably Awards', detail: 'Best Compensation', year: '2026' },
+    ],
+  },
 ]
 
 const stats: [string, string][] = [
-  ['21', 'awards and honors across our people, service and products'],
+  ['24', 'awards and honors across our people, service and products'],
   ['10', 'Top Workplace awards in 2026'],
   ['4', 'Stevie® Awards for customer service and eCommerce'],
+  ['3', 'Comparably Awards in 2026 for our CEO, culture and compensation'],
 ]
 
 /** Height of a card's header, which stays visible as a tab once the next card covers it. */
@@ -107,7 +119,7 @@ function AwardList({ group, className = '', ref }: { group: AwardGroup; classNam
 
 /** Phones / reduced motion: one group open at a time. */
 function AwardAccordion() {
-  const [open, setOpen] = useState(2)
+  const [open, setOpen] = useState(3)
   return (
     <div className="flex flex-col gap-2">
       {groups.map((g, i) => {
