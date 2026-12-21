@@ -149,6 +149,7 @@ export function HeroCube() {
   const cutMoving = useRef<HTMLDivElement>(null)
   const cutStill = useRef<HTMLDivElement>(null)
   const [paused, setPaused] = useState(false)
+  const syncRef = useRef<() => void>(() => undefined)
   const pausedRef = useRef(paused)
   pausedRef.current = paused
   // assemble on hover (mouse) or tap / keyboard (toggle)
@@ -184,7 +185,9 @@ export function HeroCube() {
     const cutS = cutStill.current
     if (!el || !cutM || !cutS) return
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const cell = () => el.offsetWidth / 3
+    // the cell size is measured only when the cube resizes (reading offsetWidth every frame forced layouts)
+    let cellSize = el.offsetWidth / 3
+    const cell = () => cellSize
     const place = (i: number, extra = '') => {
       const c = cubies[i]
       const s = cell()
@@ -192,6 +195,7 @@ export function HeroCube() {
       if (node) node.style.transform = `${extra} translate3d(${c.pos[0] * s}px, ${c.pos[1] * s}px, ${c.pos[2] * s}px) ${c.rot.toString()}`
     }
     const placeAll = () => {
+      cellSize = el.offsetWidth / 3
       el.style.setProperty('--cell', `${cell()}px`)
       cubies.forEach((_, i) => place(i))
     }
@@ -277,8 +281,42 @@ export function HeroCube() {
 
     // the mosaic video plays only while the hero is on screen and the cube isn't paused; every
     // tile copies its cell on each new frame (the poster until the video has data)
+    // Two copies of the mosaic take turns. A looping <video> seeks back to the start at the end
+    // of every 6 s clip and stalls for a moment (every tile froze for 100–180 ms each loop). Now
+    // the copy waiting at frame 0 takes over on the last frame, and the other rewinds out of sight.
     const videos = [...el.querySelectorAll('video')]
-    const mosaic = videos[0]
+    let mosaic = videos[0]
+    const spare = videos[1]
+    let spareReady = false
+    const armSpare = () => {
+      // the second copy loads once the first can play through (the same file, from the cache)
+      if (!spare || spare.src || !videos[0].currentSrc) return
+      spare.src = videos[0].currentSrc
+      spare.load()
+    }
+    videos[0].addEventListener('canplaythrough', armSpare, { once: true })
+    if (videos[0].readyState >= 4) armSpare()
+    spare?.addEventListener('canplaythrough', () => (spareReady = true))
+    const swapAtEnd = () => {
+      const d = mosaic.duration
+      if (!spare || !spareReady || !d || mosaic.currentTime < d - 1 / 24 - 0.01) return
+      const next = mosaic === spare ? videos[0] : spare
+      if (next.readyState < 3) return
+      const prev = mosaic
+      mosaic = next
+      lastVideoTime = -1
+      next.play().catch(() => undefined)
+      prev.pause()
+      prev.currentTime = 0
+    }
+    // fallback while the spare isn't ready: loop the one copy by hand
+    videos.forEach(v =>
+      v.addEventListener('ended', () => {
+        if (v !== mosaic) return
+        v.currentTime = 0
+        if (onScreen && !pausedRef.current && !reduce) v.play().catch(() => undefined)
+      }),
+    )
     const canvases = [...el.querySelectorAll<HTMLCanvasElement>('canvas[data-tile]')].map((cv, j) => ({ ctx: cv.getContext('2d'), tile: tiles[j] }))
     // The video frame is copied once into a staging canvas, and the tiles copy from that:
     // reading a video frame is the slow part on phones (iOS above all), so it happens once,
@@ -310,6 +348,7 @@ export function HeroCube() {
     const minGap = window.matchMedia('(pointer: coarse), (max-width: 767px)').matches ? 1000 / 15 : 0
     let lastDraw = -Infinity
     const drawVideo = (now: number) => {
+      swapAtEnd()
       if (!mosaic || mosaic.readyState < 2 || mosaic.currentTime === lastVideoTime || now - lastDraw < minGap) return
       lastVideoTime = mosaic.currentTime
       lastDraw = now
@@ -320,16 +359,38 @@ export function HeroCube() {
       } else drawTiles(mosaic)
     }
     let onScreen = true
-    const syncVideos = () => videos.forEach(v => (onScreen && !pausedRef.current && !reduce ? v.play().catch(() => {}) : v.pause()))
+    const syncVideos = () => {
+      videos.forEach(v => v !== mosaic && v.pause())
+      if (onScreen && !pausedRef.current && !reduce) mosaic.play().catch(() => {})
+      else mosaic.pause()
+    }
+    syncRef.current = syncVideos
     const io = new IntersectionObserver(([e]) => {
       onScreen = e.isIntersecting
       syncVideos()
     })
     io.observe(el.parentElement!)
 
-    // the six full pictures load once the intro is over (they are only needed on hover)
-    const loadPictures = () => el.querySelectorAll<HTMLElement>('[data-slice]').forEach(n => (n.style.backgroundImage = `url(${n.dataset.src})`))
-    const loadTimer = window.setTimeout(loadPictures, reduce ? 0 : INTRO_MS + 1500)
+    // The six full pictures are only needed while assembled. They are fetched and decoded off the
+    // main thread in idle time after the intro, and put on the tiles only when the cube assembles:
+    // putting them on all 54 tiles mid-animation made the cube hitch.
+    let picturesOn = false
+    const loadPictures = () => {
+      if (picturesOn) return
+      picturesOn = true
+      el.querySelectorAll<HTMLElement>('[data-slice]').forEach(n => (n.style.backgroundImage = `url(${n.dataset.src})`))
+    }
+    const preloaded: HTMLImageElement[] = []
+    const preload = () =>
+      new Set(Object.values(FACE_PICTURES)).forEach(src => {
+        const img = new Image()
+        img.decoding = 'async'
+        img.src = src
+        img.decode().catch(() => undefined)
+        preloaded.push(img)
+      })
+    const idle = (fn: () => void) => (typeof window.requestIdleCallback === 'function' ? window.requestIdleCallback(fn, { timeout: 3000 }) : window.setTimeout(fn, 0))
+    const loadTimer = window.setTimeout(() => (reduce ? loadPictures() : idle(preload)), reduce ? 0 : INTRO_MS + 2500)
 
     if (reduce) {
       el.style.transform = 'rotateX(-24deg) rotateY(-35deg)'
@@ -364,8 +425,8 @@ export function HeroCube() {
         return `translate3d(${axis === 0 ? v : 0}px, ${axis === 1 ? v : 0}px, ${axis === 2 ? v : 0}px) ${orient}`
       }
       cutS.style.transform = at(-layer * 0.6)
-      cutS.style.display = 'block'
-      cutM.style.display = 'block'
+      cutS.style.visibility = 'visible'
+      cutM.style.visibility = 'visible'
       twist = { axis, layer, dir, start: now, duration, members, base: at(layer * 0.6) }
     }
     const stepTwist = (now: number) => {
@@ -387,8 +448,8 @@ export function HeroCube() {
         c.rot = m.multiply(c.rot)
         place(i)
       })
-      cutM.style.display = 'none'
-      cutS.style.display = 'none'
+      cutM.style.visibility = 'hidden'
+      cutS.style.visibility = 'hidden'
       twistM = null
       lastTwist = twist
       twist = null
@@ -446,7 +507,7 @@ export function HeroCube() {
           const a = layerAngle[L]
           // a cut shows once the layers either side of it are out of line
           const show = Math.abs(k < 2 ? layerAngle[-1] - layerAngle[0] : layerAngle[0] - layerAngle[1]) > 0.3
-          n.style.display = show ? 'block' : 'none'
+          n.style.visibility = show ? 'visible' : 'hidden'
           if (!show) return
           const yPlane = (k < 2 ? -s / 2 : s / 2) + (k === 0 || k === 2 ? -0.6 : 0.6)
           n.style.transform = `rotate3d(0, 1, 0, ${a}deg) translate3d(0, ${yPlane}px, 0) rotateX(90deg)`
@@ -466,6 +527,12 @@ export function HeroCube() {
     let leanX = 0
     let leanY = 0
     let wasEngaged = false
+    // the intro waits until the page has settled (the clip can play and frames come steadily, or
+    // 2 s at most), so the loading work of the rest of the page doesn't make the opening stutter
+    let started = false
+    let firstFrame = 0
+    let steady = 0
+    let uprightTick = 0
     let zoom = 1
     let raf = 0
     // small screens: the cube already spans most of the width, so it starts less magnified and
@@ -481,7 +548,13 @@ export function HeroCube() {
       last = now
       if (pausedRef.current || !onScreen) return
       drawVideo(now)
-      elapsed += dt
+      if (!started) {
+        firstFrame ||= now
+        steady = dt < 34 ? steady + 1 : 0
+        started = (mosaic.readyState >= 3 && steady >= 4) || now - firstFrame > 2000
+      }
+      // during the intro a slow frame slows it a touch instead of making it jump
+      if (started) elapsed += elapsed < INTRO_MS ? Math.min(dt, 34) : dt
       const ie = easeOutSoft(clamp(elapsed / INTRO_MS))
       const active = engaged.current && ie >= 1
       if (active !== wasEngaged) {
@@ -530,7 +603,9 @@ export function HeroCube() {
         nextTwist = elapsed + TWIST_EVERY_MS
       }
       stepTwist(now)
-      if (!twisted) uprightAll(active)
+      // the upright check runs every few frames while drifting (the pictures turn over 500 ms
+      // anyway); every frame while assembling, so all nine pieces of a side turn together
+      if (!twisted && (active || twist || ++uprightTick % 5 === 0)) uprightAll(active)
     }
     raf = requestAnimationFrame(frame)
     return () => {
@@ -538,12 +613,13 @@ export function HeroCube() {
       ro.disconnect()
       io.disconnect()
       window.clearTimeout(loadTimer)
+      preloaded.length = 0
     }
   }, [cubies, homeCells])
 
   // play / pause the videos with the button
   useEffect(() => {
-    root.current?.querySelectorAll('video').forEach(v => (paused ? v.pause() : v.play().catch(() => {})))
+    syncRef.current()
   }, [paused])
 
   const cutPanel = 'absolute left-0 top-0 size-full rounded-[4px] bg-[#1560d4]'
@@ -551,14 +627,15 @@ export function HeroCube() {
     <div ref={stage} className="pointer-events-none absolute inset-0 z-[1] flex items-center justify-center [perspective:1400px]">
       <div ref={root} data-assembled={assembled || undefined} className="group/cube relative aspect-square w-[min(380px,64vw)] will-change-transform [transform-style:preserve-3d]">
         {/* the one video behind every tile (drawn into the tiles' canvases, never shown itself) */}
-        <video aria-hidden muted loop playsInline autoPlay preload="auto" className="pointer-events-none absolute left-0 top-0 size-px opacity-0">
+        <video aria-hidden muted playsInline autoPlay preload="auto" className="pointer-events-none absolute left-0 top-0 size-px opacity-0">
           <source src={mosaicHdVideo} type="video/mp4" media={HD_MEDIA} />
           <source src={mosaicHdWebm} type="video/webm" media={HD_MEDIA} />
           <source src={mosaicVideo} type="video/mp4" />
           <source src={mosaicWebm} type="video/webm" />
         </video>
-        <div ref={cutStill} className={cutPanel} style={{ display: 'none' }} />
-        <div ref={cutMoving} className={cutPanel} style={{ display: 'none' }} />
+        <video aria-hidden muted playsInline preload="auto" className="pointer-events-none absolute left-0 top-0 size-px opacity-0" />
+        <div ref={cutStill} className={cutPanel} style={{ visibility: 'hidden' }} />
+        <div ref={cutMoving} className={cutPanel} style={{ visibility: 'hidden' }} />
         {[0, 1, 2, 3].map(k => (
           <div
             key={k}
@@ -566,7 +643,7 @@ export function HeroCube() {
               layerCuts.current[k] = n
             }}
             className={cutPanel}
-            style={{ display: 'none' }}
+            style={{ visibility: 'hidden' }}
           />
         ))}
         {cubies.map((c, i) => (
