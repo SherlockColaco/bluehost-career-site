@@ -24,21 +24,75 @@ function FacebookIcon() {
   )
 }
 
-/** Cycling LinkedIn → Instagram → Facebook icon above the CTA ("Social animation" in Figma). */
+const FACEBOOK_URL = 'https://www.facebook.com/bluehost'
+
+/**
+ * Social icons ("Social animation" in Figma, reworked Dec 21): once the icon scrolls into view it
+ * cycles LinkedIn → Instagram → Facebook a single time, then the three slide apart into a row,
+ * each a link to its page. Reduced motion: the row straight away.
+ */
+const SOCIALS = [
+  { label: 'LinkedIn', href: LINKEDIN_URL, icon: <img src={linkedin} alt="" className="size-[29px]" /> },
+  { label: 'Instagram', href: INSTAGRAM_URL, icon: <img src={instagram} alt="" className="size-7" /> },
+  { label: 'Facebook', href: FACEBOOK_URL, icon: <FacebookIcon /> },
+]
+const ICON = 29
+const GAP = 14
+const SHOW_MS = 1200 // each icon's turn in the single cycle
+
 function SocialSpinner() {
-  const [i, setI] = useState(0)
+  const box = useRef<HTMLDivElement>(null)
+  // -1: waiting to come into view; 0–2: the icon showing in the cycle; 3: the row
+  const [step, setStep] = useState(-1)
   useEffect(() => {
-    const id = window.setInterval(() => setI(n => (n + 1) % 3), 1800)
-    return () => window.clearInterval(id)
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setStep(3)
+      return
+    }
+    const el = box.current
+    if (!el) return
+    const timers: number[] = []
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return
+        io.disconnect()
+        setStep(0)
+        for (let n = 1; n <= 3; n++) timers.push(window.setTimeout(() => setStep(n), n * SHOW_MS))
+      },
+      { threshold: 1 },
+    )
+    io.observe(el)
+    return () => {
+      io.disconnect()
+      timers.forEach(window.clearTimeout)
+    }
   }, [])
-  const icons = [<img key="li" src={linkedin} alt="" className="size-[29px]" />, <img key="ig" src={instagram} alt="" className="size-7" />, <FacebookIcon key="fb" />]
+  const row = step === 3
+  const rowW = SOCIALS.length * ICON + (SOCIALS.length - 1) * GAP
   return (
-    <div className="relative h-[29px] w-[29px]" aria-hidden>
-      {icons.map((icon, n) => (
-        <span key={n} className={`absolute inset-0 flex items-center justify-center transition-all duration-500 ${n === i ? 'scale-100 opacity-100' : 'scale-50 opacity-0'}`}>
-          {icon}
-        </span>
-      ))}
+    <div
+      ref={box}
+      className="relative transition-[width] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
+      style={{ height: ICON, width: row ? rowW : ICON }}
+    >
+      {SOCIALS.map((s, n) => {
+        const shown = row || n === Math.max(step, 0)
+        return (
+          <a
+            key={s.label}
+            href={s.href}
+            target="_blank"
+            rel="noreferrer"
+            aria-label={`Bluehost on ${s.label}`}
+            tabIndex={row ? 0 : -1}
+            aria-hidden={!row}
+            className={`absolute left-0 top-0 flex items-center justify-center rounded-full transition-[translate,scale,opacity] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bh-blue ${shown ? 'scale-100 opacity-100' : 'pointer-events-none scale-50 opacity-0'}`}
+            style={{ width: ICON, height: ICON, translate: row ? `${n * (ICON + GAP)}px 0` : '0 0' }}
+          >
+            {s.icon}
+          </a>
+        )
+      })}
     </div>
   )
 }
@@ -244,12 +298,10 @@ export function JoinCta({
         {showTeamsButton && <Button to="/our-teams" variant="outline">{t('Meet Our Teams')}</Button>}
       </div>
       <div className="flex flex-col items-center gap-3">
-        <a href={LINKEDIN_URL} target="_blank" rel="noreferrer" className="text-base font-semibold uppercase leading-[1.5] tracking-[-0.08px] text-bh-blue hover:underline">
-          {t('join our socials')}
-        </a>
+        <p className="text-base font-semibold uppercase leading-[1.5] tracking-[-0.08px] text-bh-blue">{t('join our socials')}</p>
         {socialRow ? (
           <div className="flex items-center gap-[14px]">
-            <a href="https://www.facebook.com/bluehost" target="_blank" rel="noreferrer" aria-label="Facebook"><FacebookIcon /></a>
+            <a href={FACEBOOK_URL} target="_blank" rel="noreferrer" aria-label="Facebook"><FacebookIcon /></a>
             <a href={INSTAGRAM_URL} target="_blank" rel="noreferrer" aria-label="Instagram"><img src={instagram} alt="" className="size-7" /></a>
             <a href={LINKEDIN_URL} target="_blank" rel="noreferrer" aria-label="LinkedIn"><img src={linkedin} alt="" className="size-7" /></a>
           </div>
