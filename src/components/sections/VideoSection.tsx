@@ -14,6 +14,8 @@ interface VideoSectionProps {
   autoPlay?: boolean
 }
 
+const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
+
 const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 export function VideoSection({ src, embedUrl, poster, title = 'Life at Bluehost', autoPlay = false }: VideoSectionProps) {
@@ -22,6 +24,46 @@ export function VideoSection({ src, embedUrl, poster, title = 'Life at Bluehost'
   const [near, setNear] = useState(false)
   const [muted, setMuted] = useState(true)
   const banner = autoPlay && !reducedMotion()
+  // progress bar: the fill and time label are moved directly (no re-render per frame)
+  const fill = useRef<HTMLSpanElement>(null)
+  const clock = useRef<HTMLSpanElement>(null)
+  const track = useRef<HTMLDivElement>(null)
+  const seeking = useRef(false)
+
+  useEffect(() => {
+    if (!banner) return
+    let raf = 0
+    const tick = () => {
+      const v = video.current
+      if (v && v.duration) {
+        const p = v.currentTime / v.duration
+        if (fill.current) fill.current.style.transform = `scaleX(${p})`
+        if (clock.current) clock.current.textContent = `${fmt(v.currentTime)} / ${fmt(v.duration)}`
+        track.current?.setAttribute('aria-valuenow', String(Math.round(p * 100)))
+      }
+      raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [banner])
+
+  const seekTo = (clientX: number) => {
+    const v = video.current
+    const el = track.current
+    if (!v || !el || !v.duration) return
+    const r = el.getBoundingClientRect()
+    v.currentTime = Math.min(1, Math.max(0, (clientX - r.left) / r.width)) * v.duration
+  }
+  const onSeekKey = (e: React.KeyboardEvent) => {
+    const v = video.current
+    if (!v || !v.duration) return
+    const step = e.key === 'ArrowRight' ? 5 : e.key === 'ArrowLeft' ? -5 : 0
+    if (e.key === 'Home') v.currentTime = 0
+    else if (e.key === 'End') v.currentTime = v.duration - 0.1
+    else if (step) v.currentTime = Math.min(v.duration, Math.max(0, v.currentTime + step))
+    else return
+    e.preventDefault()
+  }
 
   // The banner video is large: only fetch it once the section is close to the screen,
   // and pause it while it is scrolled out of view.
@@ -61,6 +103,33 @@ export function VideoSection({ src, embedUrl, poster, title = 'Life at Bluehost'
                 {muted ? <path d="m23 9-6 6M17 9l6 6" /> : <path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14" />}
               </svg>
             </button>
+            {/* progress bar: click or drag to seek, arrow keys skip 5 s */}
+            <div className="absolute bottom-4 left-[76px] right-4 flex h-11 items-center gap-3">
+              <div
+                ref={track}
+                role="slider"
+                tabIndex={0}
+                aria-label="Video progress"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={0}
+                onKeyDown={onSeekKey}
+                onPointerDown={e => {
+                  seeking.current = true
+                  e.currentTarget.setPointerCapture(e.pointerId)
+                  seekTo(e.clientX)
+                }}
+                onPointerMove={e => seeking.current && seekTo(e.clientX)}
+                onPointerUp={() => (seeking.current = false)}
+                onPointerCancel={() => (seeking.current = false)}
+                className="group/bar flex h-full flex-1 cursor-pointer touch-none items-center rounded focus-visible:outline-2 focus-visible:outline-white"
+              >
+                <span className="relative h-1 w-full overflow-hidden rounded-full bg-white/30 transition-[height] group-hover/bar:h-1.5">
+                  <span ref={fill} className="absolute inset-0 origin-left rounded-full bg-white" style={{ transform: 'scaleX(0)' }} />
+                </span>
+              </div>
+              <span ref={clock} className="shrink-0 rounded-full bg-black/45 px-2.5 py-1 text-xs font-medium tabular-nums text-white backdrop-blur">0:00 / 0:00</span>
+            </div>
           </>
         ) : src ? (
           <video className="size-full object-cover" src={src} poster={poster} controls loop={autoPlay} playsInline preload="metadata" aria-label={title} />
